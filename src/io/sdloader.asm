@@ -35,19 +35,20 @@ SD_PURPOSE_DRUM equ 2                   ; the selected voice (selected_voice_num
 ; sd_browser_path_set: called at boot, after esxdos_probe: SD_BROWSER_PATH =
 ; the current folder and MXSD.BIN. The browser moves to other folders, so the
 ; path is whole. The folder is the root if esxDOS can't say, or if the name is
-; too long to keep. The scratch area holds it first, as esxDOS writes a name
-; of any length. Uses every register but IY.
+; too long to keep. esxDOS writes the name to the screen before it is drawn.
+; Uses every register but IY.
+        MACRO SD_BROWSER_BOOT_PATH
 SD_BROWSER_FOLDER_MAXIMUM equ SD_BROWSER_PATH_BYTES - (sd_browser_file_name_end - sd_browser_file_name)
 sd_browser_path_set:
         ld a,(esxdos_drive)
         or a
         ret z
         ld a,ESXDOS_DEFAULT_DRIVE
-        ld ix,SCRATCH_AREA
+        ld ix,SD_BROWSER_BASE
         rst $08
         db ESXDOS_GET_DIRECTORY
         di
-        ld hl,SCRATCH_AREA
+        ld hl,SD_BROWSER_BASE
         jr nc,.copy
 .root:  ld hl,sd_root_folder
 .copy:  ld de,SD_BROWSER_PATH
@@ -66,6 +67,11 @@ sd_browser_path_set:
         ld bc,sd_browser_file_name_end - sd_browser_file_name
         ldir
         ret
+
+sd_browser_file_name: db "MXSD.BIN", 0
+sd_browser_file_name_end:
+sd_root_folder: db "/", 0
+        ENDM
 
 ; The SD card page's keys open it (pages/loadsave.asm), and that page opens
 ; only if there is a card. sd_browse: A = the purpose: loads the browser and runs it, if it is
@@ -131,9 +137,7 @@ sd_browse:
 
 sd_purpose:     db SD_PURPOSE_SONG
 sd_browser_checksum: dw 0               ; set as the build ends (sd/browser.asm)
-sd_browser_file_name: db "MXSD.BIN", 0
-sd_browser_file_name_end:
-sd_root_folder: db "/", 0
+esxdos_drive:   db 0                    ; default drive at boot, 0 if unavailable
 sd_no_browser_message:
         TEXT " MXSD.BIN missing or wrong"
         db 0

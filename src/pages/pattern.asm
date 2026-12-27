@@ -192,6 +192,12 @@ pattern_page_lengthen_edited:           ; after an edit that lengthens the patte
         ld hl,pattern_page_longer_message
 pattern_page_edited:                    ; after a grid edit: HL -> its not-possible message
         call c,pattern_page_refused
+        jr pattern_page_grid_draw
+; Play or record, then draw the header and grid.
+pattern_page_engine_run:
+        call pattern_engine_run
+pattern_page_engine_redraw:
+        call pattern_page_header_draw
 ; pattern_page_grid_draw: opens the pattern again (an edit may have moved
 ; it) and draws row 1 and the grid, on a page no later than the last.
 ; Carry, and nothing drawn, if the pattern isn't there.
@@ -657,63 +663,39 @@ pattern_page_play:
         call pattern_page_passes        ; HL = the passes
         ld a,(ui_state_flags)
         and UI_FLAG_SYNCRO
-        jr nz,.fixed                    ; following a clock: no live editing
+        jp nz,pattern_page_play_fixed   ; following a clock: no live editing
         call pattern_page_too_fast
-        jr nc,pattern_page_live_from_start
-.fixed:
-        ld a,UI_FLAG_PLAYING
-        ld de,pattern_page_play_fixed_help
-        ld bc,engine_play_pattern
-; pattern_page_engine_run: play or record, then redraw the editor.
-pattern_page_engine_run:
-        call pattern_engine_run
-        call pattern_page_header_draw
-        jp pattern_page_grid_draw
+        jp nc,pattern_page_live_from_start
+        jp pattern_page_play_fixed
 
-; pattern_engine_run: HL = the pattern tempo as passes, A =
-; UI_FLAG_PLAYING or UI_FLAG_RECORDING, DE -> the help line meanwhile, BC
-; = the engine's routine (HL = the pattern, DE = passes). Runs it with the
-; flag on, then takes the pattern tempo from the engine if L or ENTER
-; changed it.
-pattern_engine_run:
-        push hl                         ; the passes, for .stopped
-        push hl
-        ld hl,.stopped
-        ex (sp),hl
-        push bc                         ; the engine's routine, which returns to .stopped
-        push hl                         ; the passes, for the engine's routine
-        push de
-        call ui_state_flag_toggle       ; on: it is off while a key is handled
+; HL = stored passes. Seed the step tracker for the saved next division.
+pattern_page_seed_fixed_position:
+        push hl                         ; stored passes
+        ld hl,(resume_division_address)
+        call pattern_page_take_step
+        ld a,e
+        or a
+        ld l,1                          ; offset zero: next division begins a step
+        jr z,.position
+        ld a,c
+        sub e
+        inc a
+        ld l,a
+.position:
+        ld h,0
+        ld (resume_step_position),hl
         pop hl
-        ld a,(help_line_content)
-        cp HELP_LINE_MESSAGE            ; live play keeps a message
-        call nz,help_show
-        pop de                          ; DE = the passes
-        ld hl,(grid_pattern_address)
-        ret                             ; to the engine's routine
-.stopped:
-        pop de                          ; the passes the engine started with
-        ld hl,ui_state_flags
-        ld a,(hl)
-        push af
-        and UI_FLAG_SYNCRO
-        ld (hl),a
-        ld hl,(eng_passes)
-        scf
-        sbc hl,de                       ; eng_passes - 1 is what a song stores
-        jr z,.tempo_kept                ; so a tempo never drifts by rounding
-        add hl,de
-        call pattern_tempo_convert
-        ld (pattern_tempo_bpm),hl
-.tempo_kept:
-        pop af
-        and UI_FLAG_RECORDING
-        jr z,.wait
-        ld a,(pattern_live_exit_key)
-        cp 'k'
-        ret z
-.wait:
-        jp key_wait_release             ; a held D would start playback again
+        inc hl                          ; passes as played
+        ld a,e
+        call multiply_hl_a
+        ld b,3                          ; passes to eight-pass superframes
+.shift:
+        srl c
+        rr h
+        rr l
+        djnz .shift
+        ld (resume_step_elapsed),hl
+        ret
 
 ; pattern_page_passes: HL = the pattern tempo as passes at the song's
 ; divisions per beat.
@@ -783,7 +765,7 @@ pattern_page_live_open:
         jr nz,.exact
         ld a,c
         cp 'k'
-        jr z,.leave
+        jr z,.record
         cp 'f'
         jr z,.leave
         push de
@@ -810,7 +792,11 @@ pattern_page_live_open:
         xor a
         ld (grid_cells_compare),a
         jr .exact
-.leave:                                 ; K records, F opens the file page
+.record:
+        ld a,UI_FLAG_PLAYING
+        call ui_state_flag_toggle
+        jp pattern_page_record_from_live
+.leave:                                 ; F opens the file page
         push de
         call pattern_page_live_stop
         pop hl
@@ -889,6 +875,13 @@ pattern_page_layout_kept:
 pattern_page_live_engine:
         ld a,(grid_step_divisions)
         call engine_live_pattern
+        ld a,(live_elapsed_step)
+        ld hl,resume_step_counter
+        cp (hl)
+        jr z,.elapsed
+        ld hl,1                         ; track saw a boundary after the clock slot
+        ld (resume_step_elapsed),hl
+.elapsed:
         ld a,(live_edit_made)
         or a
         call nz,grid_mark_step_code     ; as a stopped edit stores it
@@ -942,6 +935,8 @@ pattern_page_engine_exited:
         or l
         ret z
         dec hl
+; HL = division address. Keep the step number and return the remainder in DE.
+pattern_page_take_step:
         ld de,(grid_pattern_address)
         or a
         sbc hl,de
@@ -951,6 +946,11 @@ pattern_page_engine_exited:
         call divide16
         ld (pattern_live_resume_step),hl
         ret
+
+pattern_page_record_exact:
+        ld a,ENGINE_RESUME_EXACT
+        ld (engine_resume_mode),a
+        jp pattern_page_record.enter
 
 ; pattern_page_names_highlight: every drum's name as normal, the selected
 ; drum's inverse.
@@ -1184,12 +1184,12 @@ pattern_page_shift_helps_end:
 pattern_page_live_help:
         TEXT " 1-8 DRUM  O/P PAGE"
         db STR_NEWLINE
-        TEXT " L/ENTER BPM  D STOP"
+        TEXT " L/ENTER BPM  D STOP  K REC"
         db 0
 pattern_page_play_fixed_help:
         TEXT " L/ENTER BPM-/+"
         db STR_NEWLINE
-        TEXT " D STOP   NO LIVE EDITS"
+        TEXT " D STOP  K REC  NO LIVE EDITS"
         db 0
 pattern_page_fill_drum_question:
         TEXT " FILL DRUM? 1-8"

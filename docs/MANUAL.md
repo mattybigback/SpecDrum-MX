@@ -422,22 +422,22 @@ keys that go with it.
 - Everything you change while the music plays is **one undo step**, so `Z`
   takes it all back. Press `0` to close the undo step and start another
   without stopping.
-- `D` stops. `K` goes straight into realtime record and `F` to
-  the file page.
+- `D` stops. `K` switches to realtime recording at the current position.
+  `F` opens the file page.
 
-Under SYNCRO, or at a tempo too fast to follow (above 721 BPM with
-1/32 steps), `D` only plays, and the help line says so.
+Under SYNCRO, or at a tempo too fast for live editing, the help line says
+`NO LIVE EDITS`. `K` starts recording when the pattern tempo is slow enough.
 
 ### Realtime record
 
 Play the drums in time while the pattern loops, and they are written on the
-grid. Press `K` on the pattern page to start: the pattern loops, `REC`
-shows in the header, and the border turns red until recording stops.
+grid. Press `K` on the pattern page to start or join the pattern already
+playing. `REC` shows in the header and the border turns red during the take.
 
 ![Jungle pattern 1 during a take, with REC in the header](manual/screen_pattern_record.png)
 
 You'll hear a recorded hit the next time the loop comes round. The grid
-shows the changes when you stop.
+refreshes when you turn a page, commit or end the take.
 
 Recording uses the pattern tempo, ignores the EAR clock and sends no MIC
 pulses. The SYNCRO setting is unchanged for playback.
@@ -446,6 +446,7 @@ pulses. The SYNCRO setting is unchanged for playback.
 |---|---|
 | `1`–`8` | play the drum and write it on the nearest step |
 | `9`, held | erase the last drum you played wherever the loop passes |
+| `O` / `P` | previous / next grid page. Playback briefly pauses and resumes at the same position. |
 | `L` / `ENTER` | slower / faster |
 | `0` | close the undo step: what you recorded so far is one step, and recording goes on |
 | `K` | stop recording and continue playback |
