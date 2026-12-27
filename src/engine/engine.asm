@@ -784,10 +784,13 @@ slot_record_choose_drum:
         MIX
         TASK_RECORD_CHOOSE_DRUM
 
-slot_record_erase_position:
-        MIX
-        ld (record_erase_address),ix    ; 20  for erase in the very next slot
-        NEXT_SLOT 105 - 10 - 20
+; Each drum's row (ui/grid.asm, grid_voice_rows) as the screen address of
+; its first pixel line at column 0. painter_select rotates the drum's bit.
+painter_cells:
+        dw $4080, $40C0, $40E0, $4800   ; drums 1-4: rows 4, 6, 7, 8
+        dw $4840, $4860, $4880, $48A0   ; drums 5-8: rows 10, 11, 12, 13
+painter_cells_end:
+        ASSERT high painter_cells == high (painter_cells_end - 1)
 
         MACRO TASK_RECORD_ERASE
         ld a,(record_step_start_state)  ; 13  bit 1 blocks erase before division 0
@@ -843,7 +846,16 @@ sf_end:
 ; $8000: no sample is due any more) keeps what a resume needs.
 engine_exit:
         jp engine_exit_saving
-        ds 26, 0                        ; keeps the live phases' pages as they were
+; Pass 0 scans 6-8 or a row without drums. Save its OR address even on a
+; no-op: pass 6 can replace it with the lowest drum of a row 3 chord.
+slot_live_capture_clock:
+        MIX
+        ld (last_drum_action_address),hl ; 16
+        ld a,(record_step_start_state)  ; 13
+        cp RECORD_BEFORE_FIRST_STEP     ; 7
+live_elapsed_step equ $ - 1
+        jp live_elapsed_update          ; 10 = 46
+        ds 26 - ($ - slot_live_capture_clock), 0
 
 ; Active-low keyboard levels. Keep a press latched through release until
 ; the editor consumes it. Repeated polls of the same level add no edges.
@@ -1193,17 +1205,17 @@ live_watch_letters:
 slot_live_select:
         MIX
         ld hl,(last_drum_action_address) ; 16
+        res 5,l                         ; 8   pass 0 saves OR, pass 6 saves AND
         ld a,(hl)                       ; 7
-        inc a                           ; 4
+        or a                            ; 4
         jr z,live_select_none           ; 7/12
-        dec a                           ; 4
-        ld (live_drum_and_mask),a       ; 13
-        res 5,l                         ; 8
+        ld (live_drum_or_code),a        ; 13
+        set 5,l                         ; 8
         ld a,(hl)                       ; 7
-        ld (live_drum_or_code),a        ; 13 = 79
-        NEXT_SLOT 105 - 10 - 79
-live_select_none:                       ; 39
-        NEXT_SLOT 105 - 10 - 39
+        ld (live_drum_and_mask),a       ; 13 = 83
+        NEXT_SLOT 12
+live_select_none:                       ; 47
+        NEXT_SLOT 48
 
 ; =============================================================================
 ; The painter: redraws a toggled step's cells while the
@@ -1580,26 +1592,41 @@ painter_finish:
         ld (painter_cell_pointer),a     ; 13 = 37
         PAINTER_NEXT painter_idle, 37
 
-; (After the name highlight, which needs the page before for itself.)
-; Each drum's row (ui/grid.asm, grid_voice_rows) as the screen address of
-; its first pixel line at column 0. painter_select rotates the drum's bit.
-painter_cells:
-        dw $4080, $40C0, $40E0, $4800   ; drums 1-4: rows 4, 6, 7, 8
-        dw $4840, $4860, $4880, $48A0   ; drums 5-8: rows 10, 11, 12, 13
-painter_cells_end:
-        ASSERT high painter_cells == high (painter_cells_end - 1)
+        INCLUDE "ui/glyphs.asm"
+glyphs_end:
 
-; Latch K until any quantised hit has been written. The preceding key scan
-; leaves H on the engine page.
+slot_record_erase_position:
+        MIX
+        ld (record_erase_address),ix    ; 20  for erase in the very next slot
+        ld a,(KT_ROW5)                  ; 13
+        cpl                             ; 4
+        and $FF                         ; 7
+record_page_previous equ $ - 1
+        and 3                           ; 7   fresh O/P edges
+        inc l                           ; 4   eng_idle follows eng_exit from commit
+        ASSERT eng_idle == eng_exit + 1
+        or (hl)                         ; 7
+        ld (hl),a                       ; 7
+        ld a,(KT_ROW5)                  ; 13
+        ld (record_page_previous),a     ; 13 = 95
+        NEXT_SLOT 0
+
+; Latch a fresh K. In recording this requests a stop after pending hits;
+; fixed pattern play sends it straight to control.
 slot_record_stop_watch:
         MIX
         ld a,(KT_ROW6)                  ; 13
         cpl                             ; 4
+        and $FF                         ; 7
+record_k_previous equ $ - 1
         and 4                           ; 7
-        ld l,low eng_idle               ; 7
+        ld hl,eng_idle                  ; 10
+record_key_requests_address equ $ - 2
         or (hl)                         ; 7
-        ld (hl),a                       ; 7 = 45
-        NEXT_SLOT 50
+        ld (hl),a                       ; 7
+        ld a,(KT_ROW6)                  ; 13
+        ld (record_k_previous),a        ; 13 = 81
+        NEXT_SLOT 14
 
 ; After the final drum scan, wait for its action and earlier pending hits.
 slot_record_choose_drum_and_stop:
@@ -1626,3 +1653,9 @@ record_stop_check:                      ; 27
         NEXT_SLOT 7
 record_stop_waiting:                    ; 56
         NEXT_SLOT 39
+
+live_elapsed_count:                     ; 56
+        ld hl,(record_superframes_into_step) ; 16
+        inc hl                          ; 6
+        ld (record_superframes_into_step),hl ; 16 = 94
+        ret z                           ; 11, flags still from the comparison

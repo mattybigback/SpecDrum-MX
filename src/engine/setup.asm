@@ -75,6 +75,7 @@ engine_live_pattern:
         ld (live_remaining),a
         ld a,RECORD_BEFORE_FIRST_STEP   ; record_initial_state's steps begun
         ld (head_steps_shown),a
+        ld (live_elapsed_step),a
         ld a,(live_drum_or_code)        ; the UI has highlighted this drum's name
         ld (name_code_shown),a
         ld l,a                          ; as name_lookup, name_row_low and
@@ -213,6 +214,15 @@ eng_start:
         jr .counting
 .playing:
         call p,record_prepare
+        ld a,(ui_state_flags)
+        and UI_FLAG_FIXED_PATTERN
+        ld a,low eng_idle
+        jr z,.record_key_target
+        ld hl,slot_record_stop_watch
+        ld (slot_table + 2 * (3 * 8 + 5)),hl
+        ld a,low eng_exit
+.record_key_target:
+        ld (record_key_requests_address),a
         ; Live editing also uses mode 2, but has a black border.
         ld a,(eng_mode)
         cp 2
@@ -260,19 +270,15 @@ eng_start:
 .keys:  ld (hl),$FF                     ; bytes at $FE, $FD, $FB ... $7F
         rlc l
         jr c,.keys
+        ld a,$BF                        ; seed the K edge for mode changes
+        in a,(PORT_ULA)
+        or $E0
+        ld (KT_ROW6),a
+        ld (record_k_previous),a
         ld a,(eng_mode)
         cp 2
         jr nz,.seeded
-        ld a,$EF
-        in a,(PORT_ULA)
-        or $FE                        ; seed 0 without suppressing drums 6-8
-        ld (KT_ROW4),a
-        ld (record_zero_previous),a
-        ld a,(record_border_colour)
-        or a
-        jr nz,.seeded
-        ld a,$80                        ; live play's watch handles D on its edge;
-        ld (control_stop_key_mask),a    ; latched keyboard rows always have bit 7 set
+        ; A key held across a page or mode change is not a new press.
         ld l,$FE
 .seed:  ld a,l
         in a,(PORT_ULA)
@@ -280,6 +286,15 @@ eng_start:
         ld (hl),a
         rlc l
         jr c,.seed
+        ld a,(KT_ROW4)
+        ld (record_zero_previous),a
+        ld a,(KT_ROW5)
+        ld (record_page_previous),a
+        ld a,(record_border_colour)
+        or a
+        jr nz,.seeded
+        ld a,$80                        ; live play's watch handles D on its edge;
+        ld (control_stop_key_mask),a    ; latched keyboard rows always have bit 7 set
         ld a,(KT+$FB)
         ld (live_previous_qwert),a
         ld a,(KT+$DF)
@@ -401,6 +416,8 @@ engine_resume_restore:
         pop hl
         ld (record_step_position),hl
         ASSERT record_step_start_state == record_step_position + 1
+        ld a,h
+        ld (live_elapsed_step),a
         dec h
         ld a,h
         ld (head_steps_shown),a         ; so that the head shows the playing step
@@ -417,6 +434,12 @@ engine_resume_mode:     db 0            ; ENGINE_RESUME_*, or 0 for a fresh star
 RESUME_STATE_BYTES      equ 20
 resume_state:           ds RESUME_STATE_BYTES ; engine_exit_saving's stack
 resume_state_end:
+resume_division_address equ resume_state_end - 2
+resume_division_clock   equ resume_state_end - 4
+resume_trigger_bytes    equ resume_state_end - 6
+resume_step_elapsed     equ resume_state_end - 8
+resume_step_position    equ resume_state_end - 10
+resume_step_counter     equ resume_step_position + 1
 
 ; record_prepare: shared by live play and recording. The tick keeps the border
 ; red during recording; the colour is set here before the first sample.
@@ -430,7 +453,10 @@ record_border_colour equ $ - 1
         ld hl,record_initial_state
         ld de,record_events
         ld c,record_state_end - record_events
+record_initial_count equ $ - 1
         ldir
+        ld a,record_state_end - record_events
+        ld (record_initial_count),a
         ld hl,slot_table
         ld d,h
         ld e,SLOT_TABLE_SIZE            ; DE = slot_table_second_half
@@ -502,9 +528,9 @@ record_slot_patches:
 ; Live playback uses the recording sequencer without writing the pattern.
 ; After key_apply, HL already points to the OR action. Pass 6 can use
 ; choose_drum directly to reduce a row 3 chord. Pass 0's row 4 actions
-; already have one voice, so capture suffices there.
+; already have one voice. Capture also clocks the time into the live step.
 live_slot_patches:
-        RECORD_SLOT 0, 7, slot_record_capture
+        RECORD_SLOT 0, 7, slot_live_capture_clock
         RECORD_SLOT 1, 7, slot_record_track
         RECORD_SLOT 2, 6, slot_live_watch_letters
         RECORD_SLOT 4, 6, slot_live_watch_controls

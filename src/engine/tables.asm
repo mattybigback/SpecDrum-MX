@@ -39,6 +39,7 @@ KT_HI           equ ENGINE_PAGE_HI
 KT_COUNTER      equ KT + $FC            ; the half-row being scanned (port high byte)
 KT_ROW1         equ KT + $FD            ; A, S, D (bit 2), F, G
 KT_ROW4         equ KT + $EF            ; 0, 9 (bit 1), 8, 7, 6
+KT_ROW5         equ KT + $DF            ; P, O, I, U, Y
 KT_ROW6         equ KT + $BF            ; ENTER (bit 0), L (bit 1), K, J, H
 KT_ROW7         equ KT + $7F            ; SPACE (bit 0), SYMBOL SHIFT, M, N, B
 PLAY_STOP_KEY_BIT equ 2                 ; D in KT_ROW1
@@ -300,7 +301,14 @@ action_page:
         ; Keep 0..7 silent and 32 as the initial no-op AND mask.
         ds 8, 0
 live_edit_made:         db 0
-        ds 15                           ; free
+; The live capture slot keeps its clock here, in unused action-page bytes.
+live_elapsed_update:                    ; 46
+        jp z,live_elapsed_count         ; 10
+        ld (live_elapsed_step),a        ; 13
+        ld hl,2                         ; 10  track saw the step last superframe
+        ld (record_superframes_into_step),hl ; 16 = 95
+        ret                             ; 10 = 105
+        ds 15 - ($ - live_elapsed_update)
 live_key_latch_qwert:   db 0
 live_paint_request:     db 0
 live_remaining:         db 0

@@ -9,13 +9,12 @@
 ;   $5B00-$5B67  the SD browser file's path (io/sdloader.asm)
 ;   $5B68-$5BFF  our stack (grows down from $5C00), clear of the BASIC
 ;                system variables and of an Interface 1's
-;   $5D80-$7FFF  low code: boot, tape, data layer, UI framework, pages
+;   $5D71-$7FFF  low code: tape, data layer, UI framework, pages
 ;                (contended); the BASIC loader below it is dead once we run
 ;   $8000-$81BF  engine data: two pages (see engine/tables.asm)
 ;   $81C0-...    engine code (engine_end)
-;   engine_end   high code: the glyphs first (the engine will read them),
-;                then UI and data code, up to the scratch area
-;   $9FFA-$A3FF  scratch area: 1,030 bytes, never on tape (docs/MEMORY.md)
+;   engine_end   high UI and data code, up to the scratch area
+;   $9FFA-$A3FF  bootstrap, then undo and clipboard (docs/MEMORY.md)
 ;   $A400-$ABFF  song store: 2,048 bytes, one song
 ;   $AC00-$FFFF  kit: 21,504 bytes, voices 2,3,4,5,6,7,8,1 (voice 1 last,
 ;                ending at the top of memory)
@@ -32,11 +31,11 @@ STACK_BOTTOM    equ $5B68               ; the first byte after the 128K ROM's $5
 ; MX never goes back to the 128K's BASIC, so once it runs those bytes are free
 SD_BROWSER_PATH equ $5B00
 SD_BROWSER_PATH_BYTES equ STACK_BOTTOM - SD_BROWSER_PATH
-CODE_START      equ $5D80               ; low code (contended), 23,936
+CODE_START      equ $5D71               ; low code, beyond the ROM loader's workspace
 ENGINE_BASE     equ $8000               ; engine tables then engine code
 
-; The scratch area: 1,030 bytes at a fixed place just below the song store,
-; never on tape. The undo records and the clipboard share it, one from each
+; The scratch area: 1,030 bytes just below the song store. The bootstrap
+; uses its start. Undo records and the clipboard then share it, one from each
 ; end (docs/MEMORY.md, "Scratch area"). Either record may
 ; hold a whole pattern of the most divisions the original allows, so the
 ; area is that pattern's bytes and a record's header. (Pitch tuning would be

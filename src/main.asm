@@ -27,7 +27,6 @@ entry:
         ei
         ; fall through into boot_main
         INCLUDE "boot/boot.asm"
-        INCLUDE "boot/detect.asm"
 
 machine_type:   db 0
 
@@ -37,7 +36,6 @@ test_trap:
         jr test_trap
 
         INCLUDE "io/tape.asm"
-        INCLUDE "io/esxdos.asm"
         INCLUDE "io/sdloader.asm"
         INCLUDE "io/songio.asm"
         INCLUDE "io/kitio.asm"
@@ -72,22 +70,17 @@ ui_low_end:
 engine_end:
 
 ; -----------------------------------------------------------------------------
-; High code, straight after the engine (uncontended): the glyphs first,
-; because the engine reads them and a 128K build's play buffer would have to
-; stay clear of both; then whatever UI and data code doesn't fit below
-; $8000. Files may move between the low and high lists: nothing depends on
-; which list a file is in. See docs/MEMORY.md.
+; High code, straight after the engine (uncontended): UI and data routines
+; that benefit from faster drawing or do not fit below $8000.
 ; -----------------------------------------------------------------------------
-        INCLUDE "ui/glyphs.asm"
-glyphs_end:
 ; The engine area (engine plus painter glyphs) would have to end at
 ; PLAY_BUFFER_START to leave room for a 128K play buffer. There is no play
 ; buffer, so an overrun is reported, not refused; a 128K build would make it
 ; an ASSERT. See docs/DESIGN_128K.md.
-        IF painter_glyphs_end > PLAY_BUFFER_START
-        DISPLAY "Engine area: ", /D, painter_glyphs_end - PLAY_BUFFER_START, " bytes past PLAY_BUFFER_START (a 128K build needs them)"
+        IF engine_end > PLAY_BUFFER_START
+        DISPLAY "Engine area: ", /D, engine_end - PLAY_BUFFER_START, " bytes past PLAY_BUFFER_START (a 128K build needs them)"
         ELSE
-        DISPLAY "Engine area: ", /D, PLAY_BUFFER_START - painter_glyphs_end, " bytes before PLAY_BUFFER_START"
+        DISPLAY "Engine area: ", /D, PLAY_BUFFER_START - engine_end, " bytes before PLAY_BUFFER_START"
         ENDIF
         INCLUDE "ui/screen.asm"            ; fast: drawing while play is paused
         INCLUDE "data/grid.asm"
@@ -97,9 +90,19 @@ glyphs_end:
 ui_high_end:
         ASSERT ui_high_end <= SCRATCH_AREA
 
+; These routines run before the first page opens. Undo and the clipboard
+; can reuse their space as soon as entry returns from them.
+        ORG SCRATCH_AREA
+boot_code_begin:
+        INCLUDE "boot/detect.asm"
+        INCLUDE "io/esxdos.asm"
+        SD_BROWSER_BOOT_PATH
+boot_code_end:
+        ASSERT boot_code_end <= LOADER_RAMTOP - 256
+
 ; -----------------------------------------------------------------------------
 ; Song store (song built in by tools/build.py; see data/songstore.asm). The
-; scratch area below it is never on tape.
+; rest of the scratch area below it stays clear for the ROM loader's stack.
 ; -----------------------------------------------------------------------------
         ORG SONG_STORE
         INCBIN "../build/gen/songs.bin"
@@ -140,10 +143,9 @@ songs_end:
 ; -----------------------------------------------------------------------------
 ; Outputs. tools/build.py turns these into a TAP with a BASIC loader.
 ; -----------------------------------------------------------------------------
-; The program block: the low code, the engine and the high code, with the
-; unused bytes between the low code and the engine (tools/build.py adds the
-; song and the kit as blocks of their own).
-        SAVEBIN "../build/specdrum.bin", code_begin, ui_high_end - code_begin
+; The program block holds the resident code and the bootstrap in scratch.
+; tools/build.py adds the song and the kit as blocks of their own.
+        SAVEBIN "../build/specdrum.bin", code_begin, boot_code_end - code_begin
         SAVEBIN "../build/kit.bin", KIT_BASE, KIT_SIZE
         SAVEBIN "../build/mem48.bin", $4000, $C000      ; RAM image for the tests
         SAVESNA "../build/specdrum128.sna", entry
@@ -151,5 +153,5 @@ songs_end:
         DISPLAY "Engine:  ", /H, ENGINE_BASE, "-", /H, engine_end - 1, " (", /D, engine_end - ENGINE_BASE, " bytes, loop ", /D, sf_end - sf_loop, ")"
         DISPLAY "UI high: ", /H, engine_end, "-", /H, ui_high_end - 1, " (", /D, ui_high_end - engine_end, " bytes, ", /D, SCRATCH_AREA - ui_high_end, " free below the scratch area)"
         DISPLAY "Free:    ", /D, ENGINE_BASE - ui_low_end + SCRATCH_AREA - ui_high_end, " bytes for code in all"
-        DISPLAY "Scratch: ", /H, SCRATCH_AREA, "-", /H, SCRATCH_AREA + SCRATCH_AREA_SIZE - 1, " (", /D, SCRATCH_AREA_SIZE, " bytes, not on tape)"
+        DISPLAY "Scratch: ", /H, SCRATCH_AREA, "-", /H, SCRATCH_AREA + SCRATCH_AREA_SIZE - 1, " (", /D, SCRATCH_AREA_SIZE, " bytes, ", /D, boot_code_end - boot_code_begin, " used only at boot)"
         DISPLAY "Song:    ", /H, SONG_STORE, "-", /H, songs_end - 1, " (", /D, songs_end - SONG_STORE, " of ", /D, SONG_STORE_SIZE, " bytes)"
