@@ -1,7 +1,7 @@
 # SpecDrum MX
 
-SpecDrum MX is a Z80 assembly drum machine program for the Cheetah SpecDrum
-on the ZX Spectrum. It runs on the 48K, 128K, +2, +2A and +3. The
+SpecDrum MX (Matt eXtended) program for the Cheetah SpecDrum
+on the ZX Spectrum (Tested on 48k and +2B, but should work on all models). The
 [user manual](docs/MANUAL.md) covers the controls, tape and SD card use, and
 the [example songs](songs/).
 

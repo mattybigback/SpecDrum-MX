@@ -30,11 +30,6 @@ entry:
 
 machine_type:   db 0
 
-; Test entry for tools/tests: the harness calls an engine routine with this
-; as the return address and stops when the PC gets here.
-test_trap:
-        jr test_trap
-
         INCLUDE "io/tape.asm"
         INCLUDE "io/sdloader.asm"
         INCLUDE "io/songio.asm"
@@ -147,7 +142,7 @@ songs_end:
 ; tools/build.py adds the song and the kit as blocks of their own.
         SAVEBIN "../build/specdrum.bin", code_begin, boot_code_end - code_begin
         SAVEBIN "../build/kit.bin", KIT_BASE, KIT_SIZE
-        SAVEBIN "../build/mem48.bin", $4000, $C000      ; RAM image for the tests
+        SAVEBIN "../build/mem48.bin", $4000, $C000      ; the RAM from $4000, as loaded
         SAVESNA "../build/specdrum128.sna", entry
         DISPLAY "UI low:  ", /H, code_begin, "-", /H, ui_low_end - 1, " (", /D, ui_low_end - code_begin, " bytes, ", /D, ENGINE_BASE - ui_low_end, " free below the engine)"
         DISPLAY "Engine:  ", /H, ENGINE_BASE, "-", /H, engine_end - 1, " (", /D, engine_end - ENGINE_BASE, " bytes, loop ", /D, sf_end - sf_loop, ")"

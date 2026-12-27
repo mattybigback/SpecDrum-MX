@@ -16,9 +16,8 @@ build.py writes two files into build/gen/: text_dictionary.asm (the words,
 `text_dictionary`, each word stored with bit 7 set on its last character,
 which print_string walks to find a token's word) and text_encodings.lua
 (each TEXT string's encoded bytes, which the TEXT macro of src/ui/text.asm
-looks up). So the assembler never encodes: this module is the only encoder,
-and tools/tests/test_text_dictionary.py checks the assembled bytes against
-it. See docs/UI.md, "Text", and docs/MEMORY.md, "Text compaction".
+looks up). So the assembler never encodes: this module is the only encoder.
+See docs/UI.md, "Text", and docs/MEMORY.md, "Text compaction".
 
 Token codes start after the glyphs ($80-$8E), so a string can still hold a
 glyph; print_characters, which prints names from tape, never decodes a

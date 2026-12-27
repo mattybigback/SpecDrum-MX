@@ -119,6 +119,5 @@ tape_load_song_data:
 any_song_name:  db ' '                  ; a leading space: any song
 
 ; Kept here, not with the other tape variables in the slot table
-; (engine.asm): the tests read it, and a refused load must leave the engine
-; area as it was.
+; (engine.asm): a refused load must leave the engine area as it was.
 song_header:        ds 10               ; $20, address, length, name

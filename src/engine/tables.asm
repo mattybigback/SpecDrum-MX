@@ -287,7 +287,7 @@ ENGINE_INITIAL_STATE_SIZE equ $ - engine_initial_state
         ENDLUA
 
 ; One name_row_cells entry: drum, its code and its row (ui/grid.asm,
-; grid_voice_rows; test_engine.py checks them all).
+; grid_voice_rows).
         MACRO NAME_ROW_ENTRY entry_drum, entry_code, entry_row
         ASSERT $ == name_row_cells + (((((entry_code) >> 1) | (((entry_code) & 1) << 7)) ^ (entry_code)) & 31)
         ASSERT ((entry_code) < 9) == ((entry_row) < 8) ; name_row_high's test

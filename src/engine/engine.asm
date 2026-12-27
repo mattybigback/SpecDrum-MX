@@ -21,9 +21,7 @@
 ; takes two such groups of four passes. See record_slot_patches.
 ;
 ; Slots 0-4 take 106 T (173 T between samples), slots 5-7 105 T (172 T),
-; except pass 1: 103/105/107. The comment on each task gives its T-states;
-; tools/tests/test_engine.py checks every interval in the simulator, and
-; test_engine_paths.py times every path of every task on its own.
+; except pass 1: 103/105/107. The comment on each task gives its T-states.
 ;
 ; Threading. Each task is written once, as a routine that does MIX and then
 ; the task, and every path through it ends in RET (see NEXT_SLOT). While the
