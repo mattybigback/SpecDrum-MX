@@ -1,10 +1,11 @@
 """Make dist/, the files to give out: SpecDrum MX, the kits and the songs, for
-tape and for an SD card.
+tape and for an SD card, with the manual.
 
     python tools/build_dist.py
 
     dist/
       SpecDrumMX.tzx      the program, with the built-in song and kit
+      Manual.pdf          the user manual, from docs/MANUAL.md
       CREDITS.txt         who made the kit's samples (from README.md)
       kits/  songs/       every tape in kits/ and songs/, as .tzx
       SD/                 copy the contents to one folder on the card
@@ -14,8 +15,8 @@ tape and for an SD card.
         CREDITS.txt
 
 The program is built first. dist/ is then deleted and made again, so keep
-nothing of your own in it. If anything is wrong with a tape, the script stops
-before it touches dist/.
+nothing of your own in it. If anything is wrong with a tape or the manual, the
+script stops before it touches dist/.
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ import sys
 from pathlib import Path
 
 import build
+import build_manual_pdf
 import formats
 
 DIST = build.ROOT / "dist"
@@ -85,12 +87,14 @@ def credits_text(readme: str) -> str:
     return "SpecDrum MX: acknowledgements\n\n" + section.strip() + "\n"
 
 
-def distribution_files(program_tap: bytes, browser: bytes, kits: Path = KITS,
-                       songs: Path = SONGS, readme: Path = README) -> dict[str, bytes]:
+def distribution_files(program_tap: bytes, browser: bytes, manual_pdf: bytes,
+                       kits: Path = KITS, songs: Path = SONGS,
+                       readme: Path = README) -> dict[str, bytes]:
     """Every file in dist/, by its path there."""
     credits_file = credits_text(readme.read_text(encoding="utf-8")).encode("utf-8")
     return {
         f"{PROGRAM_FILE_STEM}.tzx": formats.write_tzx(formats.read_tap(program_tap)),
+        "Manual.pdf": manual_pdf,
         "CREDITS.txt": credits_file,
         **item_files(kits, formats.Kit, "kits", "KITS", ".MXK"),
         **item_files(songs, formats.Song, "songs", "SONGS", ".MXS"),
@@ -114,8 +118,9 @@ def main() -> None:
     build.assemble()
     try:
         files = distribution_files((build.BUILD / "specdrum.tap").read_bytes(),
-                                   (build.BUILD / "MXSD.BIN").read_bytes())
-    except DistributionError as error:
+                                   (build.BUILD / "MXSD.BIN").read_bytes(),
+                                   build_manual_pdf.pdf_bytes())
+    except (DistributionError, build_manual_pdf.ManualError) as error:
         sys.exit(f"dist/ not changed: {error}")
     write_distribution(files)
     print("dist/:")

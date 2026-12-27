@@ -11,10 +11,13 @@ the [example songs](songs/).
 
 Install Python 3.11 or later and [sjasmplus](https://github.com/z00m128/sjasmplus)
 with Lua support. The build uses sjasmplus 1.24.1. Put the assembler on
-`PATH` or set `SJASMPLUS` to the path of its executable. Run these commands
-from the checkout root.
+`PATH` or set `SJASMPLUS` to the path of its executable. The distribution also
+needs the packages in [requirements.txt](requirements.txt), to make the PDF
+manual, and one of the Arial, Helvetica or Liberation Sans fonts for its
+diagrams. Run these commands from the checkout root.
 
 ```sh
+python -m pip install -r requirements.txt
 python tools/build.py
 python tools/build_dist.py
 ```
@@ -27,14 +30,16 @@ TZX. With [ZEsarUX](https://github.com/chernandezba/zesarux) on `PATH` or
 also boots the built tape with SpecDrum audio enabled.
 
 The distribution command builds MX and recreates `dist/`. It packages the
-program, kits and songs as TZX files, plus an `SD/` folder with the program
+program, kits and songs as TZX files, the [user manual](docs/MANUAL.md) as
+`Manual.pdf` with a contents page and bookmarks, plus an `SD/` folder with the program
 TAP, SD browser, and `.MXK` and `.MXS` files. Copy the contents of `SD/`
 to one folder on the card and keep the program TAP and `MXSD.BIN` together.
+`python tools/build_manual_pdf.py` makes only the manual, as `build/Manual.pdf`.
 
 ### Docker
 
-The [Dockerfile](Dockerfile) provides Python and sjasmplus 1.24.1 with Lua
-support. From the root of the SpecDrum MX checkout, run these commands in
+The [Dockerfile](Dockerfile) provides Python, sjasmplus 1.24.1 with Lua
+support and what the PDF manual needs. From the root of the SpecDrum MX checkout, run these commands in
 PowerShell or a Linux shell with Docker in Linux container mode.
 
 ```sh

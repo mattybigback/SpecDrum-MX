@@ -13,12 +13,18 @@ RUN curl -fsSL --retry 3 -o source.tar.xz \
 FROM ubuntu:24.04
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libstdc++6 python3 \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates fonts-liberation libstdc++6 python3-venv \
     && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /tmp/requirements.txt
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/python -m pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY --from=assembler /tmp/sjasmplus/sjasmplus /usr/local/bin/sjasmplus
 
-ENV SJASMPLUS=/usr/local/bin/sjasmplus \
+ENV PATH="/opt/venv/bin:${PATH}" \
+    SJASMPLUS=/usr/local/bin/sjasmplus \
     PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /specdrum
