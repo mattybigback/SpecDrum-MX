@@ -57,5 +57,3 @@ esxdos_probe:
         pop hl
         ld (SV_X_PTR),hl
         ret
-
-esxdos_drive: db 0                      ; default drive at boot, 0 if unavailable

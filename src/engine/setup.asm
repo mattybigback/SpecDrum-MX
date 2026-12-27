@@ -75,6 +75,7 @@ engine_live_pattern:
         ld (live_remaining),a
         ld a,RECORD_BEFORE_FIRST_STEP   ; record_initial_state's steps begun
         ld (head_steps_shown),a
+        ld (live_elapsed_step),a
         ld a,(live_drum_or_code)        ; the UI has highlighted this drum's name
         ld (name_code_shown),a
         ld l,a                          ; as name_lookup, name_row_low and
@@ -167,10 +168,10 @@ engine_loop_pattern:
         ld de,loop_list + 1
 
 ; HL = song list, DE = where the list restarts (as eng_lpp: entry + 1),
-; A = mode (0 play, 1 preview, 2 record). Playing starts a pass early (IY = 2), so
-; that division 0 gets its MIC pulse too, or, with UI_FLAG_SYNCRO set in
-; ui_state_flags, follows EAR (slot_tick_follow). A preview fires its
-; division on the first pass (IY = 1): it sends no pulse and never follows.
+; A = mode (0 play, 1 preview, 2 tracked pattern). Playback sends MIC pulses
+; or follows EAR according to UI_FLAG_SYNCRO. Recording uses its own tempo,
+; ignores EAR and sends no pulse. A preview also sends no pulse and never
+; follows. Playing and recording start one pass early; a preview does not.
 eng_start:
         ld (eng_restart),de
         ld (eng_mode),a
@@ -213,6 +214,27 @@ eng_start:
         jr .counting
 .playing:
         call p,record_prepare
+        ld a,(ui_state_flags)
+        and UI_FLAG_FIXED_PATTERN
+        ld a,low eng_idle
+        jr z,.record_key_target
+        ld hl,slot_record_stop_watch
+        ld (slot_table + 2 * (3 * 8 + 5)),hl
+        ld a,low eng_exit
+.record_key_target:
+        ld (record_key_requests_address),a
+        ; Live editing also uses mode 2, but has a black border.
+        ld a,(eng_mode)
+        cp 2
+        jr nz,.clock
+        ld a,(record_border_colour)
+        or a
+        jr z,.clock
+        xor a
+        ld (tick_mic_mask),a
+        inc iy
+        jr .counting
+.clock:
         ld a,MIC_BIT
         ld (tick_mic_mask),a
         inc iy                          ; playing: MIC goes high a pass before division 0
@@ -222,10 +244,10 @@ eng_start:
         ld bc,slot_tick                 ; SYNCRO: follow EAR instead
         ld de,slot_tick_follow
         call slot_table_replace
-        ld a,(eng_mode)                 ; 0 playing, 2 recording
+        ld a,(eng_mode)                 ; 0 playing, 2 tracked live play
         rrca
         add a,FOLLOW_LOCKOUT_PASSES_PLAYING
-        ASSERT FOLLOW_LOCKOUT_PASSES_RECORDING == FOLLOW_LOCKOUT_PASSES_PLAYING + 1
+        ASSERT FOLLOW_LOCKOUT_PASSES_TRACKED == FOLLOW_LOCKOUT_PASSES_PLAYING + 1
         ld (follow_lockout_passes),a
         xor a                           ; EAR as it is now, so that the first
         in a,(PORT_ULA)                 ; division waits for a rising edge
@@ -248,19 +270,15 @@ eng_start:
 .keys:  ld (hl),$FF                     ; bytes at $FE, $FD, $FB ... $7F
         rlc l
         jr c,.keys
+        ld a,$BF                        ; seed the K edge for mode changes
+        in a,(PORT_ULA)
+        or $E0
+        ld (KT_ROW6),a
+        ld (record_k_previous),a
         ld a,(eng_mode)
         cp 2
         jr nz,.seeded
-        ld a,$EF
-        in a,(PORT_ULA)
-        or $FE                        ; seed 0 without suppressing drums 6-8
-        ld (KT_ROW4),a
-        ld (record_zero_previous),a
-        ld a,(record_border_colour)
-        or a
-        jr nz,.seeded
-        ld a,$80                        ; live play's watch handles D on its edge;
-        ld (control_stop_key_mask),a    ; latched keyboard rows always have bit 7 set
+        ; A key held across a page or mode change is not a new press.
         ld l,$FE
 .seed:  ld a,l
         in a,(PORT_ULA)
@@ -268,6 +286,15 @@ eng_start:
         ld (hl),a
         rlc l
         jr c,.seed
+        ld a,(KT_ROW4)
+        ld (record_zero_previous),a
+        ld a,(KT_ROW5)
+        ld (record_page_previous),a
+        ld a,(record_border_colour)
+        or a
+        jr nz,.seeded
+        ld a,$80                        ; live play's watch handles D on its edge;
+        ld (control_stop_key_mask),a    ; latched keyboard rows always have bit 7 set
         ld a,(KT+$FB)
         ld (live_previous_qwert),a
         ld a,(KT+$DF)
@@ -287,8 +314,15 @@ eng_start:
         ld a,(eng_mode)
         cp 2
         jr nz,.ready
+        ld a,(record_border_colour)
+        or a
+        jr nz,.recording_ready
         ld a,(live_exit_previous)
         ld (eng_idle),a
+        jr .ready
+.recording_ready:
+        xor a
+        ld (eng_idle),a                 ; recording's K request
 .ready:
         exx                             ; all three channels silent
         ld bc,SILENCE_A
@@ -342,14 +376,16 @@ engine_exit_saving:
         ret
 
 ; engine_resume_restore: eng_start's last step when engine_resume_mode is
-; set (live play only; the mode goes back to 0). ENGINE_RESUME_VOICES: the
+; set (the mode goes back to 0). ENGINE_RESUME_VOICES: the
 ; drums still sounding at the last stop ring on. ENGINE_RESUME_EXACT: the
 ; music also goes on from the superframe after the stop, with the step
 ; tracker's state, so that play only froze; the play head shows the
 ; playing step again (the UI sets live_head_cell to the step before it).
+; ENGINE_RESUME_FOLLOW keeps the division and voices, but samples EAR again.
 ; Keeps BC.
 ENGINE_RESUME_VOICES    equ 1
 ENGINE_RESUME_EXACT     equ 2
+ENGINE_RESUME_FOLLOW    equ 3
 engine_resume_restore:
         ld (engine_stack_pointer),sp
         ld sp,resume_state_end - RESUME_STATE_BYTES
@@ -367,10 +403,21 @@ engine_resume_restore:
         ld a,(hl)
         ld (hl),0                       ; once only
         cp ENGINE_RESUME_EXACT
+        jr z,.exact
+        cp ENGINE_RESUME_FOLLOW
         jr nz,.restored
+        ld sp,resume_state_end - 6      ; keep the freshly sampled EAR state
+        pop de
+        inc sp
+        inc sp
+        pop ix
+        jr .restored
+.exact:
         pop hl
         ld (record_step_position),hl
         ASSERT record_step_start_state == record_step_position + 1
+        ld a,h
+        ld (live_elapsed_step),a
         dec h
         ld a,h
         ld (head_steps_shown),a         ; so that the head shows the playing step
@@ -387,11 +434,15 @@ engine_resume_mode:     db 0            ; ENGINE_RESUME_*, or 0 for a fresh star
 RESUME_STATE_BYTES      equ 20
 resume_state:           ds RESUME_STATE_BYTES ; engine_exit_saving's stack
 resume_state_end:
+resume_division_address equ resume_state_end - 2
+resume_division_clock   equ resume_state_end - 4
+resume_trigger_bytes    equ resume_state_end - 6
+resume_step_elapsed     equ resume_state_end - 8
+resume_step_position    equ resume_state_end - 10
+resume_step_counter     equ resume_step_position + 1
 
-; record_prepare: shared by live play and recording. Recording stays red until
-; engine_exit, through the tick's OUT (which also sets it each pass) and
-; at once, for SYNCRO following a clock, when the tick writes nothing. The
-; border is red all through recording, with no flash.
+; record_prepare: shared by live play and recording. The tick keeps the border
+; red during recording; the colour is set here before the first sample.
 record_prepare:
         ld a,BORDER_RED
 record_border_colour equ $ - 1
@@ -402,7 +453,10 @@ record_border_colour equ $ - 1
         ld hl,record_initial_state
         ld de,record_events
         ld c,record_state_end - record_events
+record_initial_count equ $ - 1
         ldir
+        ld a,record_state_end - record_events
+        ld (record_initial_count),a
         ld hl,slot_table
         ld d,h
         ld e,SLOT_TABLE_SIZE            ; DE = slot_table_second_half
@@ -461,21 +515,22 @@ record_slot_patches:
         RECORD_SLOT 3, 5, slot_record_timer
         RECORD_SLOT 3, 6, slot_record_resolve
         RECORD_SLOT 3, 7, slot_record_write
+        RECORD_SLOT 2, 6, slot_record_stop_watch
         RECORD_SLOT 4, 7, slot_record_erase_aim
         RECORD_SLOT 5, 5, slot_record_commit
         RECORD_SLOT 5, 6, slot_record_erase_position
         RECORD_SLOT 5, 7, slot_record_erase
         RECORD_SLOT 6, 7, slot_record_capture
         RECORD_SLOT 7, 5, slot_record_accept
-        RECORD_SLOT 7, 6, slot_record_choose_drum
+        RECORD_SLOT 7, 6, slot_record_choose_drum_and_stop
         db 0
 
 ; Live playback uses the recording sequencer without writing the pattern.
 ; After key_apply, HL already points to the OR action. Pass 6 can use
 ; choose_drum directly to reduce a row 3 chord. Pass 0's row 4 actions
-; already have one voice, so capture suffices there.
+; already have one voice. Capture also clocks the time into the live step.
 live_slot_patches:
-        RECORD_SLOT 0, 7, slot_record_capture
+        RECORD_SLOT 0, 7, slot_live_capture_clock
         RECORD_SLOT 1, 7, slot_record_track
         RECORD_SLOT 2, 6, slot_live_watch_letters
         RECORD_SLOT 4, 6, slot_live_watch_controls

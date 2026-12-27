@@ -56,15 +56,6 @@ kit_names_draw:
         ret
         ASSERT VOICE_COUNT == 8         ; two columns of 4
 
-; voice_preview: A = voice 1-8: plays it without a key held down. (Nothing
-; calls it: pitch tuning would, docs/DESIGN_128K.md.)
-voice_preview:
-        add a,(low voice_division_codes) - 1
-        ld l,a
-        ld h,high voice_division_codes
-        ld a,(hl)
-        jp engine_preview_voice
-
 ; The voice (1-8) the pattern page edits, and the one V or SS+V asked for on
 ; the tape and SD card pages. The high byte stays 0.
 selected_voice_number: dw 1

@@ -242,10 +242,10 @@ slot_channel_c:
 ; $FE, with MIC high when the next pass fires one and low otherwise. So MIC
 ; is high from the tick of the pass before a division to the tick of the
 ; pass after it: 2 passes, 2,762 T. The AND's operand (tick_mic_mask) is
-; MIC_BIT when playing and 0 in a preview, which so sends no pulse even
-; when a held key keeps it going past its 65,536-pass division (25.86 s:
-; that division still fires, replaying preview_pat, with no pulse). The
-; OR's operand is the border's colour
+; MIC_BIT when playing and 0 in a preview or recording, so neither sends a
+; pulse. A held key can keep a preview going past its 65,536-pass division
+; (25.86 s): that division still fires, replaying preview_pat. The OR's
+; operand is the border's colour
 ; (tick_border_colour: 0, black, except red all through realtime record),
 ; in the place of a pad, so the border costs nothing. The fire path writes
 ; no port (it has 4 T spare). While SYNCRO follows a clock, slot_tick_follow
@@ -292,7 +292,7 @@ slot_tick:
 ; (IYH already has the new level). It mustn't shorten the lockout. Sends
 ; no pulse; the tempo keys do nothing (eng_tdir isn't latched).
 FOLLOW_LOCKOUT_PASSES_PLAYING equ 6    ; 7 passes: a 128K master at 8 passes, on a 48K
-FOLLOW_LOCKOUT_PASSES_RECORDING equ 7  ; 8 passes: one division a superframe
+FOLLOW_LOCKOUT_PASSES_TRACKED equ 7    ; 8 passes: one division a superframe
         MACRO TASK_TICK_FOLLOW
         xor a                           ; 4   port high byte 0: ULA contention only
         in a,(PORT_ULA)                 ; 11
@@ -704,12 +704,12 @@ slot_record_track:
         NEXT_SLOT 105 - 10 - 95
 .start:                                 ; 41
         cp RECORD_BEFORE_FIRST_STEP     ; 7
-        jr z,.waiting_for_clock         ; 7/12
+        jr z,.before_first_division     ; 7/12
         ld hl,1                         ; 10
         ld (record_superframes_into_step),hl ; 16
         dec hl                          ; 6   = 87
         NEXT_SLOT 105 - 10 - 87
-.waiting_for_clock:                     ; 60  preview now, commit after the first edge
+.before_first_division:                  ; 60  preview now, commit after the first division
         ld (hl),a                       ; 7
         ld hl,1                         ; 10  = 77
         NEXT_SLOT 105 - 10 - 77
@@ -719,26 +719,22 @@ slot_record_timer:
         TASK_RECORD_TIMER
 
 ; HL from timer. If time is up, pass the OR value to write and signal
-; whether there is a hit in F'. Also check K (D is in control).
+; whether there is a hit in F'.
         MACRO TASK_RECORD_RESOLVE
-        ld a,(KT_ROW6)                  ; 13
-        cpl                             ; 4
-        and 4                           ; 7
-        ld (eng_exit),a                 ; 13
         ld a,h                          ; 4
         or l                            ; 4
         jr nz,.count                    ; 7/12
         ld a,(record_waiting_or_value)  ; 13
         ld (record_write_or_value),a    ; 13
         or a                            ; 4
-        ex af,af'                       ; 4   = 86
-        NEXT_SLOT 105 - 10 - 86
-.count:                                 ; 57
+        ex af,af'                       ; 4   = 49
+        NEXT_SLOT 105 - 10 - 49
+.count:                                 ; 20
         dec hl                          ; 6
         ld (record_waiting_countdown),hl ; 16
         xor a                           ; 4
-        ex af,af'                       ; 4   = 87
-        NEXT_SLOT 105 - 10 - 87
+        ex af,af'                       ; 4   = 50
+        NEXT_SLOT 105 - 10 - 50
         ENDM
 slot_record_resolve:
         MIX
@@ -788,10 +784,13 @@ slot_record_choose_drum:
         MIX
         TASK_RECORD_CHOOSE_DRUM
 
-slot_record_erase_position:
-        MIX
-        ld (record_erase_address),ix    ; 20  for erase in the very next slot
-        NEXT_SLOT 105 - 10 - 20
+; Each drum's row (ui/grid.asm, grid_voice_rows) as the screen address of
+; its first pixel line at column 0. painter_select rotates the drum's bit.
+painter_cells:
+        dw $4080, $40C0, $40E0, $4800   ; drums 1-4: rows 4, 6, 7, 8
+        dw $4840, $4860, $4880, $48A0   ; drums 5-8: rows 10, 11, 12, 13
+painter_cells_end:
+        ASSERT high painter_cells == high (painter_cells_end - 1)
 
         MACRO TASK_RECORD_ERASE
         ld a,(record_step_start_state)  ; 13  bit 1 blocks erase before division 0
@@ -847,7 +846,16 @@ sf_end:
 ; $8000: no sample is due any more) keeps what a resume needs.
 engine_exit:
         jp engine_exit_saving
-        ds 17, 0                        ; free: keeps the live phases' pages as they were
+; Pass 0 scans 6-8 or a row without drums. Save its OR address even on a
+; no-op: pass 6 can replace it with the lowest drum of a row 3 chord.
+slot_live_capture_clock:
+        MIX
+        ld (last_drum_action_address),hl ; 16
+        ld a,(record_step_start_state)  ; 13
+        cp RECORD_BEFORE_FIRST_STEP     ; 7
+live_elapsed_step equ $ - 1
+        jp live_elapsed_update          ; 10 = 46
+        ds 26 - ($ - slot_live_capture_clock), 0
 
 ; Active-low keyboard levels. Keep a press latched through release until
 ; the editor consumes it. Repeated polls of the same level add no edges.
@@ -1197,17 +1205,17 @@ live_watch_letters:
 slot_live_select:
         MIX
         ld hl,(last_drum_action_address) ; 16
+        res 5,l                         ; 8   pass 0 saves OR, pass 6 saves AND
         ld a,(hl)                       ; 7
-        inc a                           ; 4
+        or a                            ; 4
         jr z,live_select_none           ; 7/12
-        dec a                           ; 4
-        ld (live_drum_and_mask),a       ; 13
-        res 5,l                         ; 8
+        ld (live_drum_or_code),a        ; 13
+        set 5,l                         ; 8
         ld a,(hl)                       ; 7
-        ld (live_drum_or_code),a        ; 13 = 79
-        NEXT_SLOT 105 - 10 - 79
-live_select_none:                       ; 39
-        NEXT_SLOT 105 - 10 - 39
+        ld (live_drum_and_mask),a       ; 13 = 83
+        NEXT_SLOT 12
+live_select_none:                       ; 47
+        NEXT_SLOT 48
 
 ; =============================================================================
 ; The painter: redraws a toggled step's cells while the
@@ -1584,11 +1592,70 @@ painter_finish:
         ld (painter_cell_pointer),a     ; 13 = 37
         PAINTER_NEXT painter_idle, 37
 
-; (After the name highlight, which needs the page before for itself.)
-; Each drum's row (ui/grid.asm, grid_voice_rows) as the screen address of
-; its first pixel line at column 0. painter_select rotates the drum's bit.
-painter_cells:
-        dw $4080, $40C0, $40E0, $4800   ; drums 1-4: rows 4, 6, 7, 8
-        dw $4840, $4860, $4880, $48A0   ; drums 5-8: rows 10, 11, 12, 13
-painter_cells_end:
-        ASSERT high painter_cells == high (painter_cells_end - 1)
+        INCLUDE "ui/glyphs.asm"
+glyphs_end:
+
+slot_record_erase_position:
+        MIX
+        ld (record_erase_address),ix    ; 20  for erase in the very next slot
+        ld a,(KT_ROW5)                  ; 13
+        cpl                             ; 4
+        and $FF                         ; 7
+record_page_previous equ $ - 1
+        and 3                           ; 7   fresh O/P edges
+        inc l                           ; 4   eng_idle follows eng_exit from commit
+        ASSERT eng_idle == eng_exit + 1
+        or (hl)                         ; 7
+        ld (hl),a                       ; 7
+        ld a,(KT_ROW5)                  ; 13
+        ld (record_page_previous),a     ; 13 = 95
+        NEXT_SLOT 0
+
+; Latch a fresh K. In recording this requests a stop after pending hits;
+; fixed pattern play sends it straight to control.
+slot_record_stop_watch:
+        MIX
+        ld a,(KT_ROW6)                  ; 13
+        cpl                             ; 4
+        and $FF                         ; 7
+record_k_previous equ $ - 1
+        and 4                           ; 7
+        ld hl,eng_idle                  ; 10
+record_key_requests_address equ $ - 2
+        or (hl)                         ; 7
+        ld (hl),a                       ; 7
+        ld a,(KT_ROW6)                  ; 13
+        ld (record_k_previous),a        ; 13 = 81
+        NEXT_SLOT 14
+
+; After the final drum scan, wait for its action and earlier pending hits.
+slot_record_choose_drum_and_stop:
+        MIX
+        ld a,(hl)                       ; 7
+        or a                            ; 4
+        ld a,l                          ; 4
+        jr z,record_stop_check          ; 7/12
+        dec a                           ; 4
+        and l                           ; 4
+        and $1F                         ; 7
+        xor l                           ; 4
+        or $20                          ; 7
+        ld (last_drum_action_address),a ; 13 = 61
+        NEXT_SLOT 34
+record_stop_check:                      ; 27
+        ld a,(record_waiting_or_value)  ; 13
+        or a                            ; 4
+        jr nz,record_stop_waiting       ; 7/12
+        ld a,(eng_idle)                 ; 13
+        ld hl,eng_exit                  ; 10
+        or (hl)                         ; 7
+        ld (hl),a                       ; 7 = 88
+        NEXT_SLOT 7
+record_stop_waiting:                    ; 56
+        NEXT_SLOT 39
+
+live_elapsed_count:                     ; 56
+        ld hl,(record_superframes_into_step) ; 16
+        inc hl                          ; 6
+        ld (record_superframes_into_step),hl ; 16 = 94
+        ret z                           ; 11, flags still from the comparison

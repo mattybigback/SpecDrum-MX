@@ -18,6 +18,7 @@
 UI_FLAG_RECORDING equ 1                 ; realtime record is on
 UI_FLAG_PLAYING equ 2                   ; the engine is playing
 UI_FLAG_SYNCRO  equ 4                   ; SYNCRO is on
+UI_FLAG_FIXED_PATTERN equ 8             ; playback on the pattern page without edits
 
 HELP_LINE_PAGE  equ 0
 HELP_LINE_HANDLER equ 1
