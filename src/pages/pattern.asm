@@ -692,12 +692,13 @@ pattern_engine_run:
         ld hl,(grid_pattern_address)
         ret                             ; to the engine's routine
 .stopped:
+        pop de                          ; the passes the engine started with
         ld hl,ui_state_flags
         ld a,(hl)
+        push af
         and UI_FLAG_SYNCRO
         ld (hl),a
         ld hl,(eng_passes)
-        pop de                          ; the passes the engine started with
         scf
         sbc hl,de                       ; eng_passes - 1 is what a song stores
         jr z,.tempo_kept                ; so a tempo never drifts by rounding
@@ -705,6 +706,13 @@ pattern_engine_run:
         call pattern_tempo_convert
         ld (pattern_tempo_bpm),hl
 .tempo_kept:
+        pop af
+        and UI_FLAG_RECORDING
+        jr z,.wait
+        ld a,(pattern_live_exit_key)
+        cp 'k'
+        ret z
+.wait:
         jp key_wait_release             ; a held D would start playback again
 
 ; pattern_page_passes: HL = the pattern tempo as passes at the song's
@@ -734,6 +742,7 @@ pattern_page_live_from_start:
         ld (pattern_live_resume_step),hl
         xor a
         ld (engine_resume_mode),a       ; a fresh start
+pattern_page_live_open:
         call pattern_page_undo_open     ; what changes while playing
         ld a,UI_FLAG_PLAYING
         call ui_state_flag_toggle       ; on until play stops
@@ -794,6 +803,7 @@ pattern_page_live_from_start:
 .resume:
         ld (engine_resume_mode),a
         jr .help
+
 .page:  ld hl,grid_cells_compare        ; O or P: draw only what changes
         ld (hl),h                       ; (not 0)
         call jump_to_hl_page_key

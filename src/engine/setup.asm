@@ -167,10 +167,10 @@ engine_loop_pattern:
         ld de,loop_list + 1
 
 ; HL = song list, DE = where the list restarts (as eng_lpp: entry + 1),
-; A = mode (0 play, 1 preview, 2 record). Playing starts a pass early (IY = 2), so
-; that division 0 gets its MIC pulse too, or, with UI_FLAG_SYNCRO set in
-; ui_state_flags, follows EAR (slot_tick_follow). A preview fires its
-; division on the first pass (IY = 1): it sends no pulse and never follows.
+; A = mode (0 play, 1 preview, 2 tracked pattern). Playback sends MIC pulses
+; or follows EAR according to UI_FLAG_SYNCRO. Recording uses its own tempo,
+; ignores EAR and sends no pulse. A preview also sends no pulse and never
+; follows. Playing and recording start one pass early; a preview does not.
 eng_start:
         ld (eng_restart),de
         ld (eng_mode),a
@@ -213,6 +213,18 @@ eng_start:
         jr .counting
 .playing:
         call p,record_prepare
+        ; Live editing also uses mode 2, but has a black border.
+        ld a,(eng_mode)
+        cp 2
+        jr nz,.clock
+        ld a,(record_border_colour)
+        or a
+        jr z,.clock
+        xor a
+        ld (tick_mic_mask),a
+        inc iy
+        jr .counting
+.clock:
         ld a,MIC_BIT
         ld (tick_mic_mask),a
         inc iy                          ; playing: MIC goes high a pass before division 0
@@ -222,10 +234,10 @@ eng_start:
         ld bc,slot_tick                 ; SYNCRO: follow EAR instead
         ld de,slot_tick_follow
         call slot_table_replace
-        ld a,(eng_mode)                 ; 0 playing, 2 recording
+        ld a,(eng_mode)                 ; 0 playing, 2 tracked live play
         rrca
         add a,FOLLOW_LOCKOUT_PASSES_PLAYING
-        ASSERT FOLLOW_LOCKOUT_PASSES_RECORDING == FOLLOW_LOCKOUT_PASSES_PLAYING + 1
+        ASSERT FOLLOW_LOCKOUT_PASSES_TRACKED == FOLLOW_LOCKOUT_PASSES_PLAYING + 1
         ld (follow_lockout_passes),a
         xor a                           ; EAR as it is now, so that the first
         in a,(PORT_ULA)                 ; division waits for a rising edge
@@ -287,8 +299,15 @@ eng_start:
         ld a,(eng_mode)
         cp 2
         jr nz,.ready
+        ld a,(record_border_colour)
+        or a
+        jr nz,.recording_ready
         ld a,(live_exit_previous)
         ld (eng_idle),a
+        jr .ready
+.recording_ready:
+        xor a
+        ld (eng_idle),a                 ; recording's K request
 .ready:
         exx                             ; all three channels silent
         ld bc,SILENCE_A
@@ -342,14 +361,16 @@ engine_exit_saving:
         ret
 
 ; engine_resume_restore: eng_start's last step when engine_resume_mode is
-; set (live play only; the mode goes back to 0). ENGINE_RESUME_VOICES: the
+; set (the mode goes back to 0). ENGINE_RESUME_VOICES: the
 ; drums still sounding at the last stop ring on. ENGINE_RESUME_EXACT: the
 ; music also goes on from the superframe after the stop, with the step
 ; tracker's state, so that play only froze; the play head shows the
 ; playing step again (the UI sets live_head_cell to the step before it).
+; ENGINE_RESUME_FOLLOW keeps the division and voices, but samples EAR again.
 ; Keeps BC.
 ENGINE_RESUME_VOICES    equ 1
 ENGINE_RESUME_EXACT     equ 2
+ENGINE_RESUME_FOLLOW    equ 3
 engine_resume_restore:
         ld (engine_stack_pointer),sp
         ld sp,resume_state_end - RESUME_STATE_BYTES
@@ -367,7 +388,16 @@ engine_resume_restore:
         ld a,(hl)
         ld (hl),0                       ; once only
         cp ENGINE_RESUME_EXACT
+        jr z,.exact
+        cp ENGINE_RESUME_FOLLOW
         jr nz,.restored
+        ld sp,resume_state_end - 6      ; keep the freshly sampled EAR state
+        pop de
+        inc sp
+        inc sp
+        pop ix
+        jr .restored
+.exact:
         pop hl
         ld (record_step_position),hl
         ASSERT record_step_start_state == record_step_position + 1
@@ -388,10 +418,8 @@ RESUME_STATE_BYTES      equ 20
 resume_state:           ds RESUME_STATE_BYTES ; engine_exit_saving's stack
 resume_state_end:
 
-; record_prepare: shared by live play and recording. Recording stays red until
-; engine_exit, through the tick's OUT (which also sets it each pass) and
-; at once, for SYNCRO following a clock, when the tick writes nothing. The
-; border is red all through recording, with no flash.
+; record_prepare: shared by live play and recording. The tick keeps the border
+; red during recording; the colour is set here before the first sample.
 record_prepare:
         ld a,BORDER_RED
 record_border_colour equ $ - 1
@@ -461,13 +489,14 @@ record_slot_patches:
         RECORD_SLOT 3, 5, slot_record_timer
         RECORD_SLOT 3, 6, slot_record_resolve
         RECORD_SLOT 3, 7, slot_record_write
+        RECORD_SLOT 2, 6, slot_record_stop_watch
         RECORD_SLOT 4, 7, slot_record_erase_aim
         RECORD_SLOT 5, 5, slot_record_commit
         RECORD_SLOT 5, 6, slot_record_erase_position
         RECORD_SLOT 5, 7, slot_record_erase
         RECORD_SLOT 6, 7, slot_record_capture
         RECORD_SLOT 7, 5, slot_record_accept
-        RECORD_SLOT 7, 6, slot_record_choose_drum
+        RECORD_SLOT 7, 6, slot_record_choose_drum_and_stop
         db 0
 
 ; Live playback uses the recording sequencer without writing the pattern.

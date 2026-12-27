@@ -439,13 +439,17 @@ shows in the header, and the border turns red until recording stops.
 You'll hear a recorded hit the next time the loop comes round. The grid
 shows the changes when you stop.
 
+Recording uses the pattern tempo, ignores the EAR clock and sends no MIC
+pulses. The SYNCRO setting is unchanged for playback.
+
 | Key | Does |
 |---|---|
 | `1`–`8` | play the drum and write it on the nearest step |
 | `9`, held | erase the last drum you played wherever the loop passes |
 | `L` / `ENTER` | slower / faster |
 | `0` | close the undo step: what you recorded so far is one step, and recording goes on |
-| `K` or `D` | stop recording |
+| `K` | stop recording and continue playback |
+| `D` | stop recording and playback |
 
 ## File page
 

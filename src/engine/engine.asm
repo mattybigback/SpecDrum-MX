@@ -242,10 +242,10 @@ slot_channel_c:
 ; $FE, with MIC high when the next pass fires one and low otherwise. So MIC
 ; is high from the tick of the pass before a division to the tick of the
 ; pass after it: 2 passes, 2,762 T. The AND's operand (tick_mic_mask) is
-; MIC_BIT when playing and 0 in a preview, which so sends no pulse even
-; when a held key keeps it going past its 65,536-pass division (25.86 s:
-; that division still fires, replaying preview_pat, with no pulse). The
-; OR's operand is the border's colour
+; MIC_BIT when playing and 0 in a preview or recording, so neither sends a
+; pulse. A held key can keep a preview going past its 65,536-pass division
+; (25.86 s): that division still fires, replaying preview_pat. The OR's
+; operand is the border's colour
 ; (tick_border_colour: 0, black, except red all through realtime record),
 ; in the place of a pad, so the border costs nothing. The fire path writes
 ; no port (it has 4 T spare). While SYNCRO follows a clock, slot_tick_follow
@@ -292,7 +292,7 @@ slot_tick:
 ; (IYH already has the new level). It mustn't shorten the lockout. Sends
 ; no pulse; the tempo keys do nothing (eng_tdir isn't latched).
 FOLLOW_LOCKOUT_PASSES_PLAYING equ 6    ; 7 passes: a 128K master at 8 passes, on a 48K
-FOLLOW_LOCKOUT_PASSES_RECORDING equ 7  ; 8 passes: one division a superframe
+FOLLOW_LOCKOUT_PASSES_TRACKED equ 7    ; 8 passes: one division a superframe
         MACRO TASK_TICK_FOLLOW
         xor a                           ; 4   port high byte 0: ULA contention only
         in a,(PORT_ULA)                 ; 11
@@ -704,12 +704,12 @@ slot_record_track:
         NEXT_SLOT 105 - 10 - 95
 .start:                                 ; 41
         cp RECORD_BEFORE_FIRST_STEP     ; 7
-        jr z,.waiting_for_clock         ; 7/12
+        jr z,.before_first_division     ; 7/12
         ld hl,1                         ; 10
         ld (record_superframes_into_step),hl ; 16
         dec hl                          ; 6   = 87
         NEXT_SLOT 105 - 10 - 87
-.waiting_for_clock:                     ; 60  preview now, commit after the first edge
+.before_first_division:                  ; 60  preview now, commit after the first division
         ld (hl),a                       ; 7
         ld hl,1                         ; 10  = 77
         NEXT_SLOT 105 - 10 - 77
@@ -719,26 +719,22 @@ slot_record_timer:
         TASK_RECORD_TIMER
 
 ; HL from timer. If time is up, pass the OR value to write and signal
-; whether there is a hit in F'. Also check K (D is in control).
+; whether there is a hit in F'.
         MACRO TASK_RECORD_RESOLVE
-        ld a,(KT_ROW6)                  ; 13
-        cpl                             ; 4
-        and 4                           ; 7
-        ld (eng_exit),a                 ; 13
         ld a,h                          ; 4
         or l                            ; 4
         jr nz,.count                    ; 7/12
         ld a,(record_waiting_or_value)  ; 13
         ld (record_write_or_value),a    ; 13
         or a                            ; 4
-        ex af,af'                       ; 4   = 86
-        NEXT_SLOT 105 - 10 - 86
-.count:                                 ; 57
+        ex af,af'                       ; 4   = 49
+        NEXT_SLOT 105 - 10 - 49
+.count:                                 ; 20
         dec hl                          ; 6
         ld (record_waiting_countdown),hl ; 16
         xor a                           ; 4
-        ex af,af'                       ; 4   = 87
-        NEXT_SLOT 105 - 10 - 87
+        ex af,af'                       ; 4   = 50
+        NEXT_SLOT 105 - 10 - 50
         ENDM
 slot_record_resolve:
         MIX
@@ -847,7 +843,7 @@ sf_end:
 ; $8000: no sample is due any more) keeps what a resume needs.
 engine_exit:
         jp engine_exit_saving
-        ds 17, 0                        ; free: keeps the live phases' pages as they were
+        ds 26, 0                        ; keeps the live phases' pages as they were
 
 ; Active-low keyboard levels. Keep a press latched through release until
 ; the editor consumes it. Repeated polls of the same level add no edges.
@@ -1592,3 +1588,41 @@ painter_cells:
         dw $4840, $4860, $4880, $48A0   ; drums 5-8: rows 10, 11, 12, 13
 painter_cells_end:
         ASSERT high painter_cells == high (painter_cells_end - 1)
+
+; Latch K until any quantised hit has been written. The preceding key scan
+; leaves H on the engine page.
+slot_record_stop_watch:
+        MIX
+        ld a,(KT_ROW6)                  ; 13
+        cpl                             ; 4
+        and 4                           ; 7
+        ld l,low eng_idle               ; 7
+        or (hl)                         ; 7
+        ld (hl),a                       ; 7 = 45
+        NEXT_SLOT 50
+
+; After the final drum scan, wait for its action and earlier pending hits.
+slot_record_choose_drum_and_stop:
+        MIX
+        ld a,(hl)                       ; 7
+        or a                            ; 4
+        ld a,l                          ; 4
+        jr z,record_stop_check          ; 7/12
+        dec a                           ; 4
+        and l                           ; 4
+        and $1F                         ; 7
+        xor l                           ; 4
+        or $20                          ; 7
+        ld (last_drum_action_address),a ; 13 = 61
+        NEXT_SLOT 34
+record_stop_check:                      ; 27
+        ld a,(record_waiting_or_value)  ; 13
+        or a                            ; 4
+        jr nz,record_stop_waiting       ; 7/12
+        ld a,(eng_idle)                 ; 13
+        ld hl,eng_exit                  ; 10
+        or (hl)                         ; 7
+        ld (hl),a                       ; 7 = 88
+        NEXT_SLOT 7
+record_stop_waiting:                    ; 56
+        NEXT_SLOT 39

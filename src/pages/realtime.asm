@@ -3,9 +3,8 @@
 ; the engine's side is engine_record_pattern, docs/ENGINE.md)
 ;
 ; K on the pattern page records into the open pattern at the pattern tempo,
-; with REC in the header, until K or D. The border is red throughout
-; (the engine does it). Then the grid is drawn again with what was
-; recorded.
+; with REC in the header. K continues playback; D stops it. The border
+; is red during recording, and the grid is redrawn afterwards.
 ; =============================================================================
 
 ; K: realtime record, refused if the pattern tempo is too fast for the
@@ -37,6 +36,8 @@ pattern_page_record:
         ld bc,.record
         call pattern_page_engine_run
         ld a,(pattern_live_exit_key)
+        cp 'k'
+        jp z,pattern_page_live_after_record
         cp '0'
         ret nz
         call page_commit
@@ -45,7 +46,16 @@ pattern_page_record:
         call key_wait_release           ; K, or it would stop at once
         ld a,(grid_step_divisions)
         call engine_record_pattern
-        jp pattern_page_engine_exited
+        call pattern_page_engine_exited
+        ld a,(KT_ROW1)
+        bit PLAY_STOP_KEY_BIT,a
+        ret z                           ; D takes precedence over K
+        ld a,(eng_idle)
+        or a
+        ret z
+        ld a,'k'
+        ld (pattern_live_exit_key),a
+        ret
 
 pattern_page_too_fast_message:
         TEXT " Too fast to record"
@@ -56,5 +66,24 @@ pattern_page_too_fast_message:
 pattern_page_record_help:
         TEXT " 1-8 REC  9 ERASE  L/ENTER BPM"
         db STR_NEWLINE
-        TEXT " K/D STOP  0 COMMIT"
+        TEXT " K PLAY  D STOP  0 COMMIT"
         db 0
+
+; Recording's K keeps the saved music state, but closes its undo take.
+pattern_page_live_after_record:
+        call page_commit
+        ld a,(ui_state_flags)
+        and UI_FLAG_SYNCRO
+        jr nz,.follow
+        ld a,ENGINE_RESUME_EXACT
+        ld (engine_resume_mode),a
+        call pattern_page_undo_open
+        ld a,UI_FLAG_PLAYING
+        call ui_state_flag_toggle
+        call pattern_page_header_draw
+        jp pattern_page_live_open.help
+.follow:
+        ld a,ENGINE_RESUME_FOLLOW
+        ld (engine_resume_mode),a
+        call pattern_page_passes
+        jp pattern_page_play.fixed
