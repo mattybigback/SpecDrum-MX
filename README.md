@@ -7,6 +7,8 @@ the [example songs](songs/).
 
 ## Build from source
 
+### Local toolchain
+
 Install Python 3.11 or later and [sjasmplus](https://github.com/z00m128/sjasmplus)
 with Lua support. The build uses sjasmplus 1.24.1. Put the assembler on
 `PATH` or set `SJASMPLUS` to the path of its executable. Run these commands
@@ -28,6 +30,27 @@ The distribution command builds MX and recreates `dist/`. It packages the
 program, kits and songs as TZX files, plus an `SD/` folder with the program
 TAP, SD browser, and `.MXK` and `.MXS` files. Copy the contents of `SD/`
 to one folder on the card and keep the program TAP and `MXSD.BIN` together.
+
+### Docker
+
+The [Dockerfile](Dockerfile) provides Python and sjasmplus 1.24.1 with Lua
+support. From the root of the SpecDrum MX checkout, run these commands in
+PowerShell or a Linux shell with Docker in Linux container mode.
+
+```sh
+docker build -t specdrum-mx-build .
+docker run --rm --mount "type=bind,source=${PWD},target=/specdrum" specdrum-mx-build
+```
+
+The bind mount puts the build files in `build/` in your checkout. To package
+the distribution into `dist/`, run the same image with the distribution command.
+
+```sh
+docker run --rm --mount "type=bind,source=${PWD},target=/specdrum" specdrum-mx-build python3 tools/build_dist.py
+```
+
+On Linux, add `--user "$(id -u):$(id -g)"` to `docker run` to own the
+generated files.
 
 ## Assembly layout
 

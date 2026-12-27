@@ -1,0 +1,3 @@
+# The image contains the toolchain. The checkout is mounted at runtime.
+**
+!Dockerfile
