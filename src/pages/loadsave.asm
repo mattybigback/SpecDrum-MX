@@ -312,11 +312,12 @@ tape_page_dump_text:
 
 ; The help lines, and what the tape page's says around a tape operation
 sd_card_page_help:
-        TEXT " D PLAY  BREAK BACK"
+        TEXT " D PLAY  SPACE BACK"
         db 0
 tape_page_help:
-        TEXT " D PLAY  N FILTER  BREAK BACK"
-load_save_space_line:                   ; the second row of these too
+        TEXT " D PLAY  N FILTER  SPACE BACK"
+        db 0
+load_save_space_line:                   ; second row of the tape transfer help
         db STR_NEWLINE
         TEXT " SPACE STOP"
         db 0

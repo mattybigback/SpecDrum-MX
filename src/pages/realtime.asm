@@ -3,7 +3,7 @@
 ; the engine's side is engine_record_pattern, docs/ENGINE.md)
 ;
 ; K on the pattern page records into the open pattern at the pattern tempo,
-; with REC in the header, until K or SPACE. The border is red throughout
+; with REC in the header, until K or D. The border is red throughout
 ; (the engine does it). Then the grid is drawn again with what was
 ; recorded.
 ; =============================================================================
@@ -56,5 +56,5 @@ pattern_page_too_fast_message:
 pattern_page_record_help:
         TEXT " 1-8 REC  9 ERASE  L/ENTER BPM"
         db STR_NEWLINE
-        TEXT " K/SPACE STOP  0 COMMIT"
+        TEXT " K/D STOP  0 COMMIT"
         db 0

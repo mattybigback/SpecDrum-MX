@@ -526,7 +526,7 @@ song_page_key_table_text:
 ; The first line is 32 columns, so it runs on to row 23 by itself
 song_page_help:
         TEXT " O/P STEP  E EDIT  N PAT  R REPS"
-        TEXT " D PLAY  F FILE  BREAK BACK"
+        TEXT " D PLAY  F FILE  SPACE BACK"
         db 0
 
 song_page_full_message:

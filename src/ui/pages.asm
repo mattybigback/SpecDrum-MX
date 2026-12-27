@@ -14,7 +14,7 @@
 ;                   and must be quick (under about 2 ms): the key is down.
 ;
 ; page_run reads keys for ever. A key goes to the page's own table first;
-; BREAK, if the page's table doesn't take it, goes back, and keys 1-8 not in
+; SPACE and BREAK go back if the page's table doesn't take them. Keys 1-8 not in
 ; the page's table go to the page's drum routine and then play the drum
 ; (engine_preview). A handler is called with A = the key and returns with
 ; RET; it may use every register but IY. engine_preview, and a handler that
@@ -78,7 +78,9 @@ page_loop:
         call page_key_find
         jr z,.handler
         ld a,c
-        cp KEY_BREAK                    ; every page's: back
+        cp KEY_SPACE                    ; every page's: back
+        jr z,page_back
+        cp KEY_BREAK
         jr z,page_back
         sub '1'
         cp 8

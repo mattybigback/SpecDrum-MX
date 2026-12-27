@@ -62,28 +62,28 @@ to browse for its `.MXS` file on an SD card. Press `D` to play the song.
 
 The program is a set of pages. Each page does one job: the song and
 its kit, the song's steps, a pattern, loading and saving. The diagram shows the key that takes
-you from one page to the next. `BREAK` always takes you back the way you
+you from one page to the next. While stopped, `SPACE` takes you back the way you
 came.
 
-![Program structure: the main page leads to the tape page (J), the SD card page (F) and the song page (E); the song page leads to the pattern page (E) and the file page (F); the pattern page leads to the file page (F) and realtime record (K); BREAK goes back](manual/structure.svg)
+![Program structure. J, F and E open Tape, SD Card and Song from the main page. E opens Pattern and F opens File from Song. F opens File from Pattern and K starts recording. SPACE goes back while stopped.](manual/structure.svg)
 
 ## Keys
 
 `CS` is CAPS SHIFT and `SS` is SYMBOL SHIFT. `CS+0` means hold CAPS SHIFT
 and press 0. `BREAK` is `CS+SPACE`.
 
-These keys do the same on every page:
+These keys are shared across the pages:
 
 | Key | Does |
 |---|---|
 | `1`–`8` | play a drum. Press several together to hear them together. |
-| `D` | play |
-| `SPACE` | stop |
+| `D` | start or stop playback. In the SD browser it does nothing. |
+| `SPACE` | back to the page you came from while stopped |
 | `L` / `ENTER` | slower / faster, while the music plays |
 | `O` / `P` | previous / next step, page or slot. Hold to repeat. |
-| `BREAK` | back to the page you came from |
+| `BREAK` | also goes back while stopped, or cancels a prompt |
 
-While the music plays, only the drums, `L`, `ENTER` and `SPACE` work,
+While the music plays, only the drums, `L`, `ENTER` and `D` work,
 except on the pattern page, where you can edit while the pattern plays
 (see [Editing while it plays](#editing-while-it-plays)).
 
@@ -100,7 +100,7 @@ value goes, and the help line shows the keys:
 
 | Key | Does |
 |---|---|
-| digits, letters | type. Hold `CS` for capitals. In a name, `SS+M` types `.` and `SS+J` types `-`. |
+| digits, letters, `SPACE` in names | type. Hold `CS` for capitals. In a name, `SS+M` types `.` and `SS+J` types `-`. |
 | `CS+0` | rub out the last character |
 | `ENTER` | accept |
 | `BREAK` | cancel: nothing changes |
@@ -126,11 +126,11 @@ any other key means no.
 
 | Key | Does |
 |---|---|
-| `D` | play the song, until its end or `SPACE`. The tempo you leave it at with `L` and `ENTER` stays as the song's tempo. |
+| `D` | play the song from the start, or stop it. It also stops at the end. The tempo you leave it at with `L` and `ENTER` stays as the song's tempo. |
 | `T` | the song's tempo, 1–999 BPM |
 | `N` | name the song (up to 5 characters) |
 | `E` | edit the song, or answer `Create a song? Y/N` if memory is empty |
-| `S` | SYNCRO on / off, for playing in time with other equipment. Off, the Spectrum sends a short pulse from its MIC socket at every step of the song (every division), which another SpecDrum can follow. On, `D` waits for pulses on the EAR socket and moves the song on one step per pulse, so another machine sets the tempo (and the tempo keys do nothing); with no pulses it waits silently until you press `SPACE`. Pressing a drum key always plays it at once. |
+| `S` | SYNCRO on / off, for playing in time with other equipment. Off, the Spectrum sends a short pulse from its MIC socket at every step of the song (every division), which another SpecDrum can follow. On, `D` waits for pulses on the EAR socket and moves the song on one step per pulse, so another machine sets the tempo (and the tempo keys do nothing). With no pulses it waits silently until you press `D` again. Pressing a drum key always plays it at once. |
 | `J` | the [tape page](#tape-page) |
 | `F` | the [SD card page](#sd-card-page) |
 | `C` | clean up the song, after `Clean up the song? Y/N` (see below) |
@@ -170,7 +170,7 @@ Messages on the main page:
 ## Tape page
 
 Songs, song dumps, kits and voices on tape. Press `J` on the main page to
-come here, and `BREAK` to go back.
+come here, and `SPACE` to go back.
 
 ![The tape page](manual/screen_tape.png)
 
@@ -183,7 +183,7 @@ memory empty. A checksum warning means MX kept the data.
 
 | Key | Does |
 |---|---|
-| `D` | play the song |
+| `D` | play the song from the start or stop it |
 | `L` | load the next song matching the filter |
 | `S` | save the song |
 | `SS+L` | load the first song of a dump, ignoring the filter. The tape stops before the next song. |
@@ -192,7 +192,7 @@ memory empty. A checksum warning means MX kept the data.
 | `V` | load a voice: asks which drum (1–8) it replaces |
 | `SS+V` | save a voice: asks which drum (1–8) |
 | `N` | the name filter (up to 5 characters). `ENTER` with nothing typed sets it back to any song. |
-| `BREAK` | back to the main page |
+| `SPACE` | back to the main page |
 
 **Loading.** The help line says `Play the tape`. Start the tape.
 
@@ -221,7 +221,7 @@ happened:
 With a DivMMC interface and esxDOS (0.9.0 is best; 0.8.8 and 0.8.9 also
 work, see [below](#older-versions-of-esxdos)), MX loads and saves
 songs, kits and single drums as files. Press `F` on the main page to come
-here, and `BREAK` to go back.
+here, and `SPACE` to go back.
 
 ![The SD card page](manual/screen_sd_card.png)
 
@@ -244,7 +244,7 @@ open the file browser, which shows folders and one kind of file:
 | `K` or `SS+K` | kits (`.MXK`) |
 | `V` or `SS+V` | drums (`.MXD`): asks which drum (1–8), then shows those that fit it |
 
-`D` plays the song. In the browser, `ENTER` loads and `S` saves, whichever
+`D` starts or stops the song on the SD card page. In the browser, `ENTER` loads and `S` saves, whichever
 key you opened it with. To save a song: press `S`, choose the folder, press
 `S` again and type a file name.
 
@@ -255,7 +255,7 @@ key you opened it with. To save a song: press `S`, choose the folder, press
 | `O` / `P` | move up / down |
 | `ENTER` | open the folder, or load the file. `/..` is the folder above. |
 | `S` | save the song, the kit or the selected drum here: type a name of up to 8 characters, without the extension |
-| `BREAK` | back to the page you came from |
+| `SPACE` | back to the SD card page |
 
 **Save your work before loading:** a song or a kit replaces the one in
 memory without asking. MX remembers the folder until you change it.
@@ -315,9 +315,9 @@ length and beats per bar.
 | `CS+0` | delete the selected step |
 | `Z` | undo the last edit (up to 3, until you leave the page) |
 | `SS+Z` | redo the last edit undone |
-| `D` | play the song from the selected step (from step 1 on the `+` box); `SPACE` stops |
+| `D` | play the song from the selected step (from step 1 on the `+` box) or stop it |
 | `F` | the file page |
-| `BREAK` | back to the main page |
+| `SPACE` | back to the main page |
 
 Giving a step a pattern that doesn't exist asks `Pattern n is empty.
 Create it? Y/N`. `Y` creates the pattern, with the step length, length and
@@ -398,10 +398,10 @@ keys that go with it.
 | `SS+Z` | redo the last edit undone |
 | `J` | the pattern tempo = the song's tempo |
 | `SS+J` | the song's tempo = the pattern tempo |
-| `D` | play the pattern over and over, and edit while it plays |
+| `D` | play the pattern over and over with live editing, or stop it |
 | `K` | realtime record on / off |
 | `F` | the file page |
-| `BREAK` | back to the page you came from |
+| `SPACE` | back to the page you came from |
 
 ### Editing while it plays
 
@@ -422,7 +422,7 @@ keys that go with it.
 - Everything you change while the music plays is **one undo step**, so `Z`
   takes it all back. Press `0` to close the undo step and start another
   without stopping.
-- `SPACE` or `D` stops. `K` goes straight into realtime record and `F` to
+- `D` stops. `K` goes straight into realtime record and `F` to
   the file page.
 
 Under SYNCRO, or at a tempo too fast to follow (above 721 BPM with
@@ -445,7 +445,7 @@ shows the changes when you stop.
 | `9`, held | erase the last drum you played wherever the loop passes |
 | `L` / `ENTER` | slower / faster |
 | `0` | close the undo step: what you recorded so far is one step, and recording goes on |
-| `K` or `SPACE` | stop recording |
+| `K` or `D` | stop recording |
 
 ## File page
 
@@ -462,10 +462,11 @@ the song page or the pattern page.
 | `E` | open the selected pattern on the pattern page. On an empty slot it asks `Create it? Y/N`. |
 | `C` | copy the selected pattern to another number. A pattern already there is replaced, after `Y/N`. |
 | `CS+0` | erase the selected pattern, after `Y/N`. The song's steps that play it are removed. |
-| `BREAK` | back |
+| `D` | loop the selected pattern at the pattern tempo or stop it. An empty slot shows a message. |
+| `SPACE` | back |
 
 Edits apply to the filed pattern as soon as you make them. To try a
 variation, copy the pattern to an empty slot with `C`, select the copy
 with `N` and press `E`. Replacing a pattern changes every step that plays
-it. If you erase the pattern you were editing, `BREAK` takes you straight
+it. If you erase the pattern you were editing, `SPACE` takes you straight
 back to the song.
