@@ -150,6 +150,20 @@ file_page_open:
         ld a,(file_page_slot_number)
         jp pattern_page_show
 
+; D: audition the selected pattern at the shared pattern tempo.
+file_page_play:
+        call file_page_selected
+        jr c,file_page_empty
+        ld a,e
+        call grid_open
+        call key_wait_release           ; a held D would stop playback
+        call pattern_page_passes
+        ld a,UI_FLAG_PLAYING
+        ld de,help_playing_text
+        ld bc,engine_play_pattern
+        call pattern_engine_run
+        jp header_status_draw
+
 file_page_erase:
         call file_page_selected
         jr c,file_page_empty
@@ -211,6 +225,7 @@ file_page_keys:
         PAGE_KEY 'p', file_page_next
         PAGE_KEY 'n', file_page_number
         PAGE_KEY 'e', file_page_open
+        PAGE_KEY 'd', file_page_play
         PAGE_KEY 'c', file_page_copy
         PAGE_KEY KEY_DELETE, file_page_erase
         db KEY_NONE
@@ -227,9 +242,9 @@ file_page_title:
         TEXT " FILE  "
         db 0
 file_page_help:
-        TEXT " O/P SLOT  N NUMBER  E OPEN"
+        TEXT " O/P SLOT N NUM E OPEN  D PLAY"
         db STR_NEWLINE
-        TEXT " C COPY  CS+0 ERASE  BREAK BACK"
+        TEXT " C COPY  CS+0 ERASE  SPACE BACK"
         db 0
 file_page_pattern_text:
         db STR_AT, FILE_PAGE_DETAILS_ROW, 0

@@ -163,7 +163,7 @@ current_song_play:
         ld hl,0
 ; song_play_from_step: HL = a step number (from 0, less than the list's
 ; length): plays the current song from that step to its end, or until
-; SPACE. PLAY shows in the header, and help_playing_text on the help line,
+; D. PLAY shows in the header, and help_playing_text on the help line,
 ; while it plays. The tempo that L and ENTER left it at is the song's tempo
 ; afterwards, as in the original. An empty song, or one with no steps,
 ; gives a message instead (and returns from song_play_from_step only).
@@ -184,14 +184,15 @@ song_play_from_step:
         push ix
         pop hl                          ; HL -> the song
         push hl
-        call engine_play_song_from_step ; until the end, or SPACE
+        call key_wait_release           ; a held D would stop playback
+        call engine_play_song_from_step ; until the end, or D
         pop ix
         ld hl,(eng_passes)
         dec hl                          ; as the song stores it
         call song_passes_store
         ld a,UI_FLAG_PLAYING
         call ui_state_flag_toggle       ; off
-        jp key_wait_release             ; SPACE and the tempo keys aren't the page's
+        jp key_wait_release             ; a held D would start playback again
 
 ; S: SYNCRO on or off, shown in the header. The engine reads the flag each
 ; time it starts playing (eng_start): off, it sends a MIC pulse per

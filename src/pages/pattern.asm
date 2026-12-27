@@ -645,14 +645,15 @@ current_song_bpm:
         ex de,hl
         jp tempo_convert
 
-; D: the pattern plays over and over at the pattern tempo, until SPACE or
-; D. With live editing (ENGINE.md, "Live editing"), 1-8 select a
-; drum and Q-I toggle steps as it plays; any other key of the page pauses
+; D: the pattern plays over and over at the pattern tempo, until D. With
+; live editing (ENGINE.md, "Live editing"), 1-8 select a drum and Q-I toggle
+; steps as it plays. The pattern's other editing keys pause
 ; it: the key's handler runs, and play goes on from the step that was
 ; playing. What changed while playing is one undo step, until 0 closes it
 ; and opens the next. Too fast a pattern (as for K) or SYNCRO following a
 ; clock plays without live editing.
 pattern_page_play:
+        call key_wait_release           ; a held D would stop playback
         call pattern_page_passes        ; HL = the passes
         ld a,(ui_state_flags)
         and UI_FLAG_SYNCRO
@@ -663,12 +664,18 @@ pattern_page_play:
         ld a,UI_FLAG_PLAYING
         ld de,pattern_page_play_fixed_help
         ld bc,engine_play_pattern
-; pattern_page_engine_run: HL = the pattern tempo as passes, A =
+; pattern_page_engine_run: play or record, then redraw the editor.
+pattern_page_engine_run:
+        call pattern_engine_run
+        call pattern_page_header_draw
+        jp pattern_page_grid_draw
+
+; pattern_engine_run: HL = the pattern tempo as passes, A =
 ; UI_FLAG_PLAYING or UI_FLAG_RECORDING, DE -> the help line meanwhile, BC
 ; = the engine's routine (HL = the pattern, DE = passes). Runs it with the
 ; flag on, then takes the pattern tempo from the engine if L or ENTER
-; changed it, and draws the header and grid again.
-pattern_page_engine_run:
+; changed it.
+pattern_engine_run:
         push hl                         ; the passes, for .stopped
         push hl
         ld hl,.stopped
@@ -698,9 +705,7 @@ pattern_page_engine_run:
         call pattern_tempo_convert
         ld (pattern_tempo_bpm),hl
 .tempo_kept:
-        call key_wait_release           ; SPACE and the tempo keys aren't the page's
-        call pattern_page_header_draw
-        jp pattern_page_grid_draw
+        jp key_wait_release             ; a held D would start playback again
 
 ; pattern_page_passes: HL = the pattern tempo as passes at the song's
 ; divisions per beat.
@@ -750,9 +755,7 @@ pattern_page_live_from_start:
         call pattern_page_tempo_take
         ld a,(pattern_live_exit_key)
         or a
-        jr z,pattern_page_live_stop     ; SPACE, let go of already
-        cp ' '
-        jr z,pattern_page_live_stop
+        jr z,pattern_page_live_stop     ; the exit key has already been let go
         cp 'd'
         jr z,pattern_page_live_stop
         cp '0'
@@ -768,7 +771,7 @@ pattern_page_live_from_start:
         ld c,a
         ld hl,pattern_page_keys
         call page_key_find              ; DE = its handler
-        jr nz,.not_a_page_key
+        jr nz,.exact
         ld a,c
         cp 'k'
         jr z,.leave
@@ -802,12 +805,6 @@ pattern_page_live_from_start:
         call pattern_page_live_stop
         pop hl
         jp (hl)
-.not_a_page_key:
-        ld a,c
-        cp KEY_BREAK
-        jr nz,.exact
-        call pattern_page_live_stop
-        jp page_back
 
 ; jump_to_hl_page_key: A = 'o' or 'p': that key's page turn.
 jump_to_hl_page_key:
@@ -820,7 +817,7 @@ jump_to_hl_page_key:
 pattern_page_live_stop:
         ld a,UI_FLAG_PLAYING
         call ui_state_flag_toggle       ; off
-        call key_wait_release           ; SPACE and the tempo keys aren't the page's
+        call key_wait_release           ; a held D would start playback again
         call pattern_page_header_draw
         jp pattern_page_grid_draw
 
@@ -920,11 +917,15 @@ pattern_page_live_engine:
         ld a,(live_paint_request)
         or a
         call nz,pattern_page_painted_step_draw ; a cell it was drawing
-; pattern_page_engine_exited: after live play or recording: the key down
-; in pattern_live_exit_key, and the step that was playing in
+; pattern_page_engine_exited: after live play or recording: the exit key
+; in pattern_live_exit_key (D from the engine's scan, other keys from the
+; keyboard), and the step that was playing in
 ; pattern_live_resume_step (kept if no step had started).
 pattern_page_engine_exited:
-        call key_read
+        ld a,(KT_ROW1)
+        bit PLAY_STOP_KEY_BIT,a
+        ld a,'d'
+        call nz,key_read
         ld (pattern_live_exit_key),a
         ld hl,(record_step_next_division_address) ; one past its first division
         ld a,h
@@ -1143,6 +1144,8 @@ pattern_page_key_table_text:
         TEXT " J    BPM=SONG   M    MARKS"
         db STR_NEWLINE
         TEXT " Z    UNDO       C/X/V CLIPBOARD"
+        db STR_AT, PATTERN_KEY_TABLE_ROW + 4, 0
+        TEXT " CS/SS MORE"
         db 0
 
 ; S is here because the help line always says what S does on the page
@@ -1150,7 +1153,7 @@ pattern_page_key_table_text:
 ; after it take its place while SS or CS is held: the three stay together
 ; (pattern_page_help_follow_shifts).
 pattern_page_help:
-        TEXT " 1-8 DRUM  O/P PAGE  CS/SS MORE"
+        TEXT " 1-8 DRUM  O/P PAGE  SPACE BACK"
         db STR_NEWLINE
         TEXT " S SHIFT  D PLAY  K REC  F FILE"
         db 0
@@ -1162,7 +1165,7 @@ pattern_page_symbol_shift_help:
 pattern_page_caps_shift_help:
         TEXT " CS+9 INSERT  CS+0 DELETE"
         db STR_NEWLINE
-        TEXT " BREAK BACK"
+        TEXT " SPACE BACK"
         db 0
 pattern_page_shift_helps_end:
         ASSERT pattern_page_shift_helps_end - pattern_page_help < 256
@@ -1171,12 +1174,12 @@ pattern_page_shift_helps_end:
 pattern_page_live_help:
         TEXT " 1-8 DRUM  O/P PAGE"
         db STR_NEWLINE
-        TEXT " L/ENTER BPM  SPACE STOP"
+        TEXT " L/ENTER BPM  D STOP"
         db 0
 pattern_page_play_fixed_help:
         TEXT " L/ENTER BPM-/+"
         db STR_NEWLINE
-        TEXT " SPACE STOP   NO LIVE EDITS"
+        TEXT " D STOP   NO LIVE EDITS"
         db 0
 pattern_page_fill_drum_question:
         TEXT " FILL DRUM? 1-8"

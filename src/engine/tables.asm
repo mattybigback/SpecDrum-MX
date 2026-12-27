@@ -37,9 +37,11 @@ ACTION_PAGE_HI  equ ENGINE_PAGE_HI + 1
 KT              equ ENGINE_BASE
 KT_HI           equ ENGINE_PAGE_HI
 KT_COUNTER      equ KT + $FC            ; the half-row being scanned (port high byte)
+KT_ROW1         equ KT + $FD            ; A, S, D (bit 2), F, G
 KT_ROW4         equ KT + $EF            ; 0, 9 (bit 1), 8, 7, 6
 KT_ROW6         equ KT + $BF            ; ENTER (bit 0), L (bit 1), K, J, H
 KT_ROW7         equ KT + $7F            ; SPACE (bit 0), SYMBOL SHIFT, M, N, B
+PLAY_STOP_KEY_BIT equ 2                 ; D in KT_ROW1
 ROW_BASE_XOR    equ $C1                 ; row state offset ^ this = its action base
 TRIG_HI         equ ENGINE_PAGE_HI
 

@@ -61,6 +61,8 @@ sd_key:
         ld hl,sd_help
         call help_show
         call key_wait
+        cp KEY_SPACE
+        ret z
         cp KEY_BREAK
         ret z
         push af
@@ -774,7 +776,7 @@ sd_this_directory: db ".", 0
 sd_root_directory: db "/", 0
 sd_extensions:  db "MXSMXKMXD"          ; in the order of the purposes
 sd_titles:      db "SONGS", 0, "KITS", 0, "DRUMS FOR ", 0
-sd_help:        db " O/P MOVE  ENTER LOAD  S SAVE", STR_NEWLINE, " BREAK BACK", 0
+sd_help:        db " O/P MOVE  ENTER LOAD  S SAVE", STR_NEWLINE, " SPACE BACK", 0
 sd_name_prompt: db STR_AT, SD_PROMPT_ROW, 1, "Name     ", STR_CLEAR_TO_END, 0
 sd_exists_message: db " That file exists", 0
 sd_error_message: db " SD card error", 0

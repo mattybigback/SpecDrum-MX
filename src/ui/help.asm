@@ -125,7 +125,7 @@ header_tempo_text:
 help_playing_text:
         TEXT " L/ENTER BPM-/+"
         db STR_NEWLINE
-        TEXT " SPACE STOP"
+        TEXT " D STOP"
         db 0
 
 header_status_texts:                    ; in the order of the flag bits

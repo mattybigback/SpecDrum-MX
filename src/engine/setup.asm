@@ -40,7 +40,7 @@ engine_play_song_from_step:
 
 ; engine_record_pattern: HL -> first division, DE = stored passes (at
 ; least RECORD_MINIMUM_STORED_PASSES), A = divisions per step (1-48).
-; The caller waits for key release. K or SPACE returns as for playback.
+; The caller waits for key release. K or D returns as for playback.
 engine_record_pattern:
         ld bc,record_slot_patches
         ld (record_patch_list),bc
@@ -156,7 +156,7 @@ engine_preview_voice:
         jr engine_loop_pattern
 
 ; engine_play_pattern: HL = pattern, DE = tempo as a song stores it.
-; Repeats the pattern until SPACE.
+; Repeats the pattern until D.
 engine_play_pattern:
         xor a
 engine_loop_pattern:
@@ -234,6 +234,16 @@ eng_start:
         ld iyh,a
         ld iyl,0                        ; no lockout
 .counting:
+        ld a,(eng_mode)
+        dec a
+        ld hl,KT_ROW1
+        ld a,1 << PLAY_STOP_KEY_BIT
+        jr nz,.stop_key
+        ld hl,KT_ROW7                   ; SPACE still cuts a drum preview short
+        ld a,1
+.stop_key:
+        ld (control_stop_row_address),hl
+        ld (control_stop_key_mask),a
         ld hl,KT + $FE                  ; no keys down: the half-rows' state
 .keys:  ld (hl),$FF                     ; bytes at $FE, $FD, $FB ... $7F
         rlc l
@@ -249,6 +259,8 @@ eng_start:
         ld a,(record_border_colour)
         or a
         jr nz,.seeded
+        ld a,$80                        ; live play's watch handles D on its edge;
+        ld (control_stop_key_mask),a    ; latched keyboard rows always have bit 7 set
         ld l,$FE
 .seed:  ld a,l
         in a,(PORT_ULA)

@@ -719,7 +719,7 @@ slot_record_timer:
         TASK_RECORD_TIMER
 
 ; HL from timer. If time is up, pass the OR value to write and signal
-; whether there is a hit in F'. Also check K (SPACE is in control).
+; whether there is a hit in F'. Also check K (D is in control).
         MACRO TASK_RECORD_RESOLVE
         ld a,(KT_ROW6)                  ; 13
         cpl                             ; 4
@@ -828,9 +828,11 @@ slot_record_erase:
         ld a,ixh                        ; 8
         cp EXIT_HI                      ; 7
         jp z,engine_exit                ; 10  song finished
-        ld a,(KT_ROW7)                  ; 13
-        rra                             ; 4
-        jp nc,engine_exit               ; 10  SPACE = 79
+        ld a,(KT_ROW1)                  ; 13  keyboard half-row
+control_stop_row_address equ $ - 2
+        and 1 << PLAY_STOP_KEY_BIT      ; 7   D, or SPACE for previews
+control_stop_key_mask equ $ - 1
+        jr z,engine_exit                ; 7/12  continue = 79
         inc hl                          ; 6   (padding: HL is free here)
         ld sp,slot_table                ; 10
         ret                             ; 10  = 105
@@ -1184,7 +1186,7 @@ live_watch_letters:
         ld l,$FE                        ; 7 Z X C V
         and (hl)                        ; 7
         or 1                            ; 7
-        ld l,$FD                        ; 7 A S D F G
+        ld l,low KT_ROW1                ; 7 A S D F G
         and (hl)                        ; 7
         ld (live_letter_levels),a       ; 13 = 85
         NEXT_SLOT 10
