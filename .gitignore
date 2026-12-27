@@ -1,0 +1,6 @@
+.toolchain/
+build/
+dist/
+__pycache__/
+*.pyc
+zesarux_index_menu.idx

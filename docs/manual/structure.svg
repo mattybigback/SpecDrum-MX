@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 974" width="920" height="974" role="img" aria-label="SpecDrum MX program structure. The main page leads to the tape page with J, the SD card page with F, and the song page with E. The song page leads to the pattern page with E, or with Y when N, A or CS+A gives a step an empty pattern and Y creates it, and to the file page with F. The pattern page leads to the file page with F, and the file page to the pattern page with E. K on the pattern page starts realtime record mode, and K or SPACE stops it. The pattern page holds the tempo and format keys. BREAK goes back the way you came. On every page 1 to 8 play the drums, D plays, SPACE stops, O and P step, and L and ENTER change the tempo while playing.">
+<rect x="0" y="0" width="920" height="974" fill="#ffffff"/>
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#000000"/></marker></defs>
+<g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" fill="#000000">
+<text x="460" y="28" font-size="14" font-weight="bold" text-anchor="middle">PROGRAM STRUCTURE</text>
+<rect x="40" y="80" width="200" height="70" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="140" y="104" font-size="14" font-weight="bold" text-anchor="middle">TAPE PAGE</text>
+<text x="140" y="122" font-size="12" text-anchor="middle">SONGS, DUMPS, VOICES, KIT</text>
+<rect x="360" y="80" width="200" height="70" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="460" y="104" font-size="14" font-weight="bold" text-anchor="middle">MAIN PAGE</text>
+<text x="460" y="122" font-size="12" text-anchor="middle">THE SONG AND THE KIT</text>
+<rect x="680" y="80" width="200" height="70" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="780" y="104" font-size="14" font-weight="bold" text-anchor="middle">SD CARD PAGE</text>
+<text x="780" y="122" font-size="12" text-anchor="middle">SONGS, VOICES, KIT</text>
+<rect x="360" y="250" width="200" height="70" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="460" y="274" font-size="14" font-weight="bold" text-anchor="middle">SONG PAGE</text>
+<text x="460" y="292" font-size="12" text-anchor="middle">THE SONG'S STEPS</text>
+<rect x="560" y="420" width="320" height="100" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="720" y="444" font-size="14" font-weight="bold" text-anchor="middle">FILE PAGE</text>
+<text x="720" y="462" font-size="12" text-anchor="middle">THE SONG'S 64 PATTERN SLOTS</text>
+<rect x="40" y="420" width="320" height="252" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="200" y="444" font-size="14" font-weight="bold" text-anchor="middle">PATTERN PAGE</text>
+<text x="200" y="462" font-size="12" text-anchor="middle">THE GRID: 8 DRUMS BY 8 STEPS</text>
+<rect x="40" y="802" width="320" height="60" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="200" y="826" font-size="14" font-weight="bold" text-anchor="middle">REALTIME RECORD MODE</text>
+<text x="200" y="844" font-size="12" text-anchor="middle">THE PATTERN LOOPS, REC IN THE HEADER</text>
+<text x="56" y="500" font-size="12" font-weight="bold" text-anchor="start">TEMPO AND FORMAT, ON THIS PAGE:</text>
+<rect x="56" y="513.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="67" y="528" font-size="12" font-weight="bold" text-anchor="middle">J</text>
+<rect x="83" y="513.5" width="42.5786" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="104.289" y="528" font-size="12" font-weight="bold" text-anchor="middle">SS+J</text>
+<text x="132.579" y="528" font-size="12" text-anchor="start">PATTERN TEMPO FROM / TO SONG</text>
+<rect x="56" y="535.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="67" y="550" font-size="12" font-weight="bold" text-anchor="middle">N</text>
+<text x="85" y="550" font-size="12" text-anchor="start">LENGTH IN STEPS</text>
+<rect x="56" y="557.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="67" y="572" font-size="12" font-weight="bold" text-anchor="middle">B</text>
+<text x="85" y="572" font-size="12" text-anchor="start">BEATS PER BAR</text>
+<rect x="56" y="579.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="67" y="594" font-size="12" font-weight="bold" text-anchor="middle">A</text>
+<text x="85" y="594" font-size="12" text-anchor="start">FILL A DRUM</text>
+<rect x="56" y="601.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="67" y="616" font-size="12" font-weight="bold" text-anchor="middle">S</text>
+<rect x="83" y="601.5" width="43.9506" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="104.975" y="616" font-size="12" font-weight="bold" text-anchor="middle">SS+S</text>
+<text x="133.951" y="616" font-size="12" text-anchor="start">SHIFT PATTERN / DRUM</text>
+<rect x="56" y="623.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="67" y="638" font-size="12" font-weight="bold" text-anchor="middle">G</text>
+<rect x="83" y="623.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="94" y="638" font-size="12" font-weight="bold" text-anchor="middle">H</text>
+<text x="112" y="638" font-size="12" text-anchor="start">STEP LENGTH / FEEL</text>
+<rect x="56" y="645.5" width="22.2959" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="67.1479" y="660" font-size="12" font-weight="bold" text-anchor="middle">M</text>
+<text x="85.2959" y="660" font-size="12" text-anchor="start">MARKINGS ON / OFF</text>
+<rect x="289" y="90" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="300" y="104.5" font-size="12" font-weight="bold" text-anchor="middle">J</text>
+<path d="M360,100 L315,100 M285,100 L240,100" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="272.03" y="120" width="55.9398" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="300" y="134.5" font-size="12" font-weight="bold" text-anchor="middle">BREAK</text>
+<path d="M240,130 L268.03,130 M331.97,130 L360,130" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="609" y="90" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="620" y="104.5" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+<path d="M560,100 L605,100 M635,100 L680,100" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="592.03" y="120" width="55.9398" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="620" y="134.5" font-size="12" font-weight="bold" text-anchor="middle">BREAK</text>
+<path d="M680,130 L651.97,130 M588.03,130 L560,130" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="419" y="190" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="430" y="204.5" font-size="12" font-weight="bold" text-anchor="middle">E</text>
+<path d="M430,150 L430,186 M430,214 L430,250" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="462.03" y="190" width="55.9398" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="490" y="204.5" font-size="12" font-weight="bold" text-anchor="middle">BREAK</text>
+<path d="M490,250 L490,214 M490,186 L490,150" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="199" y="319" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="210" y="333.5" font-size="12" font-weight="bold" text-anchor="middle">E</text>
+<text x="210" y="354" font-size="11" text-anchor="middle">OR</text>
+<rect x="199" y="361" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="210" y="375.5" font-size="12" font-weight="bold" text-anchor="middle">Y</text>
+<path d="M360,270 L210,270 L210,315 M210,385 L210,420" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="272.03" y="345" width="55.9398" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="300" y="359.5" font-size="12" font-weight="bold" text-anchor="middle">BREAK</text>
+<path d="M300,420 L300,369 M300,341 L300,300 L360,300" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="699" y="345" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="710" y="359.5" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+<path d="M560,270 L710,270 L710,341 M710,369 L710,420" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="592.03" y="345" width="55.9398" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="620" y="359.5" font-size="12" font-weight="bold" text-anchor="middle">BREAK</text>
+<path d="M620,420 L620,369 M620,341 L620,300 L560,300" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="407.533" y="440" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="418.533" y="454.5" font-size="12" font-weight="bold" text-anchor="middle">F</text>
+<text x="443.03" y="454" font-size="11" text-anchor="middle">OR</text>
+<rect x="456.528" y="440" width="55.9398" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="484.498" y="454.5" font-size="12" font-weight="bold" text-anchor="middle">BREAK</text>
+<path d="M360,450 L403.533,450 M516.467,450 L560,450" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="407.533" y="480" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="418.533" y="494.5" font-size="12" font-weight="bold" text-anchor="middle">E</text>
+<text x="443.03" y="494" font-size="11" text-anchor="middle">OR</text>
+<rect x="456.528" y="480" width="55.9398" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="484.498" y="494.5" font-size="12" font-weight="bold" text-anchor="middle">BREAK</text>
+<path d="M560,490 L516.467,490 M403.533,490 L360,490" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="139" y="727" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="150" y="741.5" font-size="12" font-weight="bold" text-anchor="middle">K</text>
+<path d="M150,672 L150,723 M150,751 L150,802" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<rect x="239" y="706" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="250" y="720.5" font-size="12" font-weight="bold" text-anchor="middle">K</text>
+<text x="250" y="741" font-size="11" text-anchor="middle">OR</text>
+<rect x="222.71" y="748" width="54.5802" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="250" y="762.5" font-size="12" font-weight="bold" text-anchor="middle">SPACE</text>
+<path d="M250,802 L250,772 M250,702 L250,672" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+<text x="190" y="309" font-size="11" text-anchor="end">Y ANSWERS “PATTERN n</text>
+<text x="190" y="324" font-size="11" text-anchor="end">IS EMPTY. CREATE IT?”,</text>
+<text x="190" y="339" font-size="11" text-anchor="end">ASKED WHEN N, A OR</text>
+<text x="190" y="354" font-size="11" text-anchor="end">CS+A GIVES A STEP A</text>
+<text x="190" y="369" font-size="11" text-anchor="end">PATTERN THAT DOESN'T</text>
+<text x="190" y="384" font-size="11" text-anchor="end">EXIST. IT CREATES THE</text>
+<text x="190" y="399" font-size="11" text-anchor="end">PATTERN AND OPENS IT.</text>
+<text x="570" y="580" font-size="12" text-anchor="start">BREAK (CS+SPACE) GOES BACK TO THE PAGE</text>
+<text x="570" y="598" font-size="12" text-anchor="start">YOU CAME FROM, TO THE PLACE YOU LEFT IT.</text>
+<text x="570" y="616" font-size="12" text-anchor="start">SO FROM THE FILE PAGE IT GOES TO THE SONG</text>
+<text x="570" y="634" font-size="12" text-anchor="start">PAGE OR THE PATTERN PAGE, WHICHEVER</text>
+<text x="570" y="652" font-size="12" text-anchor="start">OPENED IT.</text>
+<path d="M40,892 L880,892" fill="none" stroke="#000000" stroke-width="1"/>
+<text x="40" y="924" font-size="12" font-weight="bold" text-anchor="start">ON EVERY PAGE:</text>
+<rect x="160.457" y="909.5" width="32.6165" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="176.765" y="924" font-size="12" font-weight="bold" text-anchor="middle">1–8</text>
+<text x="200.073" y="924" font-size="12" text-anchor="start">DRUMS</text>
+<rect x="263.385" y="909.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="274.385" y="924" font-size="12" font-weight="bold" text-anchor="middle">D</text>
+<text x="292.385" y="924" font-size="12" text-anchor="start">PLAY</text>
+<rect x="341.989" y="909.5" width="54.5802" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="369.28" y="924" font-size="12" font-weight="bold" text-anchor="middle">SPACE</text>
+<text x="403.57" y="924" font-size="12" text-anchor="start">STOP</text>
+<rect x="455.226" y="909.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="466.226" y="924" font-size="12" font-weight="bold" text-anchor="middle">O</text>
+<rect x="482.226" y="909.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="493.226" y="924" font-size="12" font-weight="bold" text-anchor="middle">P</text>
+<text x="511.226" y="924" font-size="12" text-anchor="start">PREVIOUS / NEXT</text>
+<rect x="160.457" y="939.5" width="22" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="171.457" y="954" font-size="12" font-weight="bold" text-anchor="middle">L</text>
+<rect x="187.457" y="939.5" width="53.888" height="20" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="214.401" y="954" font-size="12" font-weight="bold" text-anchor="middle">ENTER</text>
+<text x="248.345" y="954" font-size="12" text-anchor="start">SLOWER / FASTER WHILE PLAYING</text>
+</g>
+</svg>
