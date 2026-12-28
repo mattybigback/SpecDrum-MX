@@ -8,7 +8,7 @@
 ;
 ; Timing. A "pass" is 8 samples, 1381 T: the same as the original program
 ; measured in a simulator, so songs keep their tempo and kits their pitch
-; (20,276 Hz at 3.5 MHz). Four passes make a "superframe" of 32 slots. Each
+; (20,275 Hz at 3.5 MHz). Four passes make a "superframe" of 32 slots. Each
 ; slot is MIX (67 T) followed by one task:
 ;
 ;   slot:     0      1      2      3     4      5        6        7
