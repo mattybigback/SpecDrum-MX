@@ -1,11 +1,12 @@
-"""Make the user manual as a PDF, from docs/MANUAL.md.
+"""Make the user manuals as PDFs, from docs/<target>/MANUAL.md.
 
-    python tools/build_manual_pdf.py                    # build/Manual.pdf
-    python tools/build_manual_pdf.py --output FILE
+    python tools/build_manual_pdf.py                    # both: build/<target>/Manual.pdf
+    python tools/build_manual_pdf.py --target cpc       # only AmDrum MX's
+    python tools/build_manual_pdf.py --target cpc --output FILE
 
 The PDF has a contents page with page numbers, bookmarks for every heading,
-working cross-references and numbered pages. tools/build_dist.py puts it in
-dist/.
+working cross-references and numbered pages. tools/build_dist.py puts each in
+its program's folder in dist/.
 
 The Markdown is turned into Typst markup and compiled by the typst package
 (requirements.txt), so the same PDF comes out on Windows and Linux with no
@@ -28,9 +29,11 @@ try:
 except ImportError as error:
     sys.exit(f"{error.name} is missing: python -m pip install -r requirements.txt")
 
-ROOT = Path(__file__).resolve().parents[1]
-MANUAL = ROOT / "docs" / "MANUAL.md"
-PDF = ROOT / "build" / "Manual.pdf"
+import build
+import build_common
+
+MANUALS = {target: build_common.ROOT / "docs" / target / "MANUAL.md" for target in build.TARGETS}
+PDF_NAME = "Manual.pdf"
 DIAGRAM_FONTS = ("Arial", "Helvetica", "Liberation Sans")  # as the SVGs name them
 SCREENSHOT_WIDTH = "10cm"
 
@@ -225,7 +228,7 @@ def check_diagram_fonts() -> None:
                           "(on Debian or Ubuntu, the fonts-liberation package)")
 
 
-def pdf_bytes(manual: Path = MANUAL) -> bytes:
+def pdf_bytes(manual: Path) -> bytes:
     """The PDF of ``manual``, whose images are relative to its folder."""
     check_diagram_fonts()
     source = typst_source(manual.read_text(encoding="utf-8"))
@@ -239,16 +242,23 @@ def pdf_bytes(manual: Path = MANUAL) -> bytes:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--output", type=Path, default=PDF,
-                        help="where to write the PDF (default build/Manual.pdf)")
+    build.add_target_option(parser)
+    parser.add_argument("--output", type=Path,
+                        help="where to write the PDF of one --target "
+                             "(default build/<target>/Manual.pdf)")
     arguments = parser.parse_args()
-    try:
-        contents = pdf_bytes()
-    except ManualError as error:
-        sys.exit(str(error))
-    arguments.output.parent.mkdir(parents=True, exist_ok=True)
-    arguments.output.write_bytes(contents)
-    print(f"{len(contents):9,}  {arguments.output}")
+    targets = build.chosen_targets(arguments.target)
+    if arguments.output and len(targets) != 1:
+        parser.error("--output needs --target spectrum or --target cpc")
+    for target in targets:
+        output = arguments.output or build_common.BUILD / target / PDF_NAME
+        try:
+            contents = pdf_bytes(MANUALS[target])
+        except ManualError as error:
+            sys.exit(str(error))
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(contents)
+        print(f"{len(contents):9,}  {output}")
 
 
 if __name__ == "__main__":
