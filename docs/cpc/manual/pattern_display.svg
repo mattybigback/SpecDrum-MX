@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1068 724" width="1068" height="724" role="img" aria-label="AmDrum MX pattern page, annotated. Header: pattern number, song, pattern tempo, PLAY or REC; then step length, length in steps, beats per bar and page of steps. The ruler shows bar numbers and beat dots. Drums are grouped by channel: A on one row, B on three, C on four; the selected drum's name is inverse. Each step is a divider (bar line or beat tick) then a two-character cell, a solid block for a hit or a dot for an empty step. Keys Q to I under the cells are the 8 steps of the page. Below them, more keys, and the help line at the bottom.">
+<rect x="0" y="0" width="1068" height="724" fill="#ffffff"/>
+<image href="data:image/png;base64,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" x="150" y="104" width="768" height="576" preserveAspectRatio="none" style="image-rendering:pixelated"/>
+<g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" fill="#000000">
+<text x="282" y="92" font-size="12" text-anchor="middle">PATTERN NUMBER</text>
+<text x="378" y="70" font-size="12" text-anchor="middle">SONG</text>
+<text x="534" y="70" font-size="12" text-anchor="middle">LENGTH IN STEPS</text>
+<text x="594" y="92" font-size="12" text-anchor="middle">BEATS PER BAR</text>
+<text x="666" y="70" font-size="12" text-anchor="middle">PATTERN TEMPO</text>
+<text x="870" y="92" font-size="12" text-anchor="middle">PLAY / REC</text>
+<text x="136" y="144" font-size="12" text-anchor="end">STEP LENGTH</text>
+<text x="136" y="192" font-size="12" text-anchor="end">BAR NUMBER</text>
+<text x="136" y="240" font-size="12" text-anchor="end">BAR LINE</text>
+<text x="136" y="336" font-size="12" text-anchor="end">BEAT TICK</text>
+<text x="136" y="384" font-size="12" text-anchor="end">SELECTED DRUM</text>
+<text x="136" y="480" font-size="12" text-anchor="end">EMPTY STEP</text>
+<text x="130" y="564" font-size="12" text-anchor="end">MORE KEYS</text>
+<text x="130" y="660" font-size="12" text-anchor="end">HELP LINE</text>
+<text x="932" y="144" font-size="12" text-anchor="start">PAGE OF STEPS</text>
+<text x="932" y="168" font-size="12" text-anchor="start">BEAT DOT</text>
+<text x="938" y="216" font-size="12" text-anchor="start">CHANNEL A</text>
+<text x="938" y="288" font-size="12" text-anchor="start">CHANNEL B</text>
+<text x="938" y="396" font-size="12" text-anchor="start">CHANNEL C</text>
+<text x="932" y="456" font-size="12" text-anchor="start">STEP KEYS Q-I</text>
+<text x="932" y="240" font-size="12" text-anchor="start">HIT</text>
+<text x="534" y="32" font-size="14" font-weight="bold" text-anchor="middle">PATTERN DISPLAY</text>
+</g>
+<g>
+<polyline points="282,96 282,105" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="282,96 282,105" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="282" cy="105" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="378,74 378,105" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="378,74 378,105" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="378" cy="105" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="534,74 534,129" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="534,74 534,129" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="534" cy="129" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="594,96 594,129" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="594,96 594,129" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="594" cy="129" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="666,74 666,105" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="666,74 666,105" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="666" cy="105" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="870,96 870,105" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="870,96 870,105" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="870" cy="105" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="141,140 166,140" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="141,140 166,140" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="166" cy="140" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="141,188 315,188" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="141,188 315,188" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="315" cy="188" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="141,236 330,236 330,222" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="141,236 330,236 330,222" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330" cy="222" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="141,332 618,332 618,314" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="141,332 618,332 618,314" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="618" cy="314" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="141,380 151,380" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="141,380 151,380" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="151" cy="380" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="141,476 378,476 378,446 369,434" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="141,476 378,476 378,446 369,434" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="369" cy="434" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="146,491 140,491 140,629 146,629" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="146,491 140,491 140,629 146,629" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="146,635 140,635 140,677 146,677" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="146,635 140,635 140,677 146,677" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="927,140 882,140" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="927,140 882,140" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="882" cy="140" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="927,164 618,164 618,192" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="927,164 618,164 618,192" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="618" cy="192" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="922,203 928,203 928,221 922,221" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="922,203 928,203 928,221 922,221" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="922,251 928,251 928,317 922,317" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="922,251 928,251 928,317 922,317" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="922,347 928,347 928,437 922,437" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="922,347 928,347 928,437 922,437" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="927,452 876,452" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="927,452 876,452" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="876" cy="452" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<polyline points="927,236 522,236 522,221" fill="none" stroke="#000000" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="927,236 522,236 522,221" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="522" cy="221" r="3.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+</g>
+</svg>
